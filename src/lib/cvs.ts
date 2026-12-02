@@ -107,14 +107,15 @@ async function insertCv(input: CvInput): Promise<CvRecord> {
   return rowToCv(rows[0]);
 }
 
-let seedPromise: Promise<void> | undefined;
+type SeedGlobal = { __cvBuilderSeed?: Promise<void> };
+const seedGlobal = globalThis as typeof globalThis & SeedGlobal;
 
 async function ensureSeed(): Promise<void> {
-  seedPromise ??= seedIfEmpty().catch((error: unknown) => {
-    seedPromise = undefined;
+  seedGlobal.__cvBuilderSeed ??= seedIfEmpty().catch((error: unknown) => {
+    seedGlobal.__cvBuilderSeed = undefined;
     throw error;
   });
-  await seedPromise;
+  await seedGlobal.__cvBuilderSeed;
 }
 
 async function seedIfEmpty(): Promise<void> {
