@@ -1,0 +1,370 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import {
+  emptyCv,
+  emptyEducation,
+  emptyExperience,
+  type CvInput,
+  type CvRecord,
+  type EducationItem,
+  type ExperienceItem,
+} from "@/lib/types";
+
+type Props = {
+  initial?: CvRecord;
+};
+
+export function CvForm({ initial }: Props) {
+  const router = useRouter();
+  const [form, setForm] = useState<CvInput>(
+    initial
+      ? {
+          fullName: initial.fullName,
+          email: initial.email,
+          phone: initial.phone,
+          location: initial.location,
+          headline: initial.headline,
+          summary: initial.summary,
+          skills: initial.skills,
+          experience:
+            initial.experience.length > 0
+              ? initial.experience
+              : [emptyExperience()],
+          education:
+            initial.education.length > 0
+              ? initial.education
+              : [emptyEducation()],
+        }
+      : emptyCv(),
+  );
+  const [skillsText, setSkillsText] = useState(initial?.skills.join(", ") ?? "");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function updateField<K extends keyof CvInput>(key: K, value: CvInput[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function updateExperience(index: number, patch: Partial<ExperienceItem>) {
+    setForm((prev) => ({
+      ...prev,
+      experience: prev.experience.map((item, i) =>
+        i === index ? { ...item, ...patch } : item,
+      ),
+    }));
+  }
+
+  function updateEducation(index: number, patch: Partial<EducationItem>) {
+    setForm((prev) => ({
+      ...prev,
+      education: prev.education.map((item, i) =>
+        i === index ? { ...item, ...patch } : item,
+      ),
+    }));
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    const payload: CvInput = {
+      ...form,
+      skills: skillsText
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
+
+    try {
+      const res = await fetch(
+        initial ? `/api/cvs/${initial.id}` : "/api/cvs",
+        {
+          method: initial ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+      );
+      const data = (await res.json()) as CvRecord & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || "Error al guardar");
+      }
+      router.push(`/cvs/${data.id}`);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al guardar");
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="cv-form" onSubmit={onSubmit}>
+      <section className="form-panel">
+        <h2>Datos personales</h2>
+        <p className="section-hint">Lo esencial para identificar el currículum.</p>
+        <div className="field-grid">
+          <label className="field full">
+            <span>Nombre completo</span>
+            <input
+              required
+              value={form.fullName}
+              onChange={(e) => updateField("fullName", e.target.value)}
+              placeholder="Ana Sofía Méndez"
+            />
+          </label>
+          <label className="field">
+            <span>Correo</span>
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e) => updateField("email", e.target.value)}
+              placeholder="ana@ejemplo.com"
+            />
+          </label>
+          <label className="field">
+            <span>Teléfono</span>
+            <input
+              value={form.phone}
+              onChange={(e) => updateField("phone", e.target.value)}
+              placeholder="+52 …"
+            />
+          </label>
+          <label className="field">
+            <span>Ubicación</span>
+            <input
+              value={form.location}
+              onChange={(e) => updateField("location", e.target.value)}
+              placeholder="Ciudad de México"
+            />
+          </label>
+          <label className="field full">
+            <span>Titular profesional</span>
+            <input
+              value={form.headline}
+              onChange={(e) => updateField("headline", e.target.value)}
+              placeholder="Diseñadora de producto · sistemas de diseño"
+            />
+          </label>
+          <label className="field full">
+            <span>Resumen</span>
+            <textarea
+              rows={4}
+              value={form.summary}
+              onChange={(e) => updateField("summary", e.target.value)}
+              placeholder="Una o dos frases sobre tu perfil y enfoque."
+            />
+          </label>
+        </div>
+      </section>
+
+      <section className="form-panel">
+        <div className="panel-head">
+          <div>
+            <h2>Experiencia</h2>
+            <p className="section-hint">Roles recientes, del más reciente al más antiguo.</p>
+          </div>
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() =>
+              updateField("experience", [...form.experience, emptyExperience()])
+            }
+          >
+            Añadir
+          </button>
+        </div>
+        <div className="stack">
+          {form.experience.map((item, index) => (
+            <div className="entry-block" key={index}>
+              <div className="entry-top">
+                <span className="entry-label">Puesto {index + 1}</span>
+                {form.experience.length > 1 ? (
+                  <button
+                    type="button"
+                    className="btn text"
+                    onClick={() =>
+                      updateField(
+                        "experience",
+                        form.experience.filter((_, i) => i !== index),
+                      )
+                    }
+                  >
+                    Quitar
+                  </button>
+                ) : null}
+              </div>
+              <div className="field-grid">
+                <label className="field">
+                  <span>Puesto</span>
+                  <input
+                    value={item.role}
+                    onChange={(e) =>
+                      updateExperience(index, { role: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  <span>Empresa</span>
+                  <input
+                    value={item.company}
+                    onChange={(e) =>
+                      updateExperience(index, { company: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  <span>Desde</span>
+                  <input
+                    value={item.startDate}
+                    onChange={(e) =>
+                      updateExperience(index, { startDate: e.target.value })
+                    }
+                    placeholder="2022"
+                  />
+                </label>
+                <label className="field">
+                  <span>Hasta</span>
+                  <input
+                    value={item.endDate}
+                    onChange={(e) =>
+                      updateExperience(index, { endDate: e.target.value })
+                    }
+                    placeholder="Actual"
+                  />
+                </label>
+                <label className="field full">
+                  <span>Descripción</span>
+                  <textarea
+                    rows={3}
+                    value={item.description}
+                    onChange={(e) =>
+                      updateExperience(index, { description: e.target.value })
+                    }
+                  />
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="form-panel">
+        <div className="panel-head">
+          <div>
+            <h2>Educación</h2>
+            <p className="section-hint">Formación académica o certificaciones relevantes.</p>
+          </div>
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() =>
+              updateField("education", [...form.education, emptyEducation()])
+            }
+          >
+            Añadir
+          </button>
+        </div>
+        <div className="stack">
+          {form.education.map((item, index) => (
+            <div className="entry-block" key={index}>
+              <div className="entry-top">
+                <span className="entry-label">Estudio {index + 1}</span>
+                {form.education.length > 1 ? (
+                  <button
+                    type="button"
+                    className="btn text"
+                    onClick={() =>
+                      updateField(
+                        "education",
+                        form.education.filter((_, i) => i !== index),
+                      )
+                    }
+                  >
+                    Quitar
+                  </button>
+                ) : null}
+              </div>
+              <div className="field-grid">
+                <label className="field">
+                  <span>Institución</span>
+                  <input
+                    value={item.school}
+                    onChange={(e) =>
+                      updateEducation(index, { school: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  <span>Título</span>
+                  <input
+                    value={item.degree}
+                    onChange={(e) =>
+                      updateEducation(index, { degree: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="field full">
+                  <span>Campo / carrera</span>
+                  <input
+                    value={item.field}
+                    onChange={(e) =>
+                      updateEducation(index, { field: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  <span>Desde</span>
+                  <input
+                    value={item.startDate}
+                    onChange={(e) =>
+                      updateEducation(index, { startDate: e.target.value })
+                    }
+                  />
+                </label>
+                <label className="field">
+                  <span>Hasta</span>
+                  <input
+                    value={item.endDate}
+                    onChange={(e) =>
+                      updateEducation(index, { endDate: e.target.value })
+                    }
+                  />
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="form-panel">
+        <h2>Habilidades</h2>
+        <p className="section-hint">Sepáralas con comas.</p>
+        <label className="field full">
+          <span>Lista de skills</span>
+          <input
+            value={skillsText}
+            onChange={(e) => setSkillsText(e.target.value)}
+            placeholder="TypeScript, Figma, Postgres"
+          />
+        </label>
+      </section>
+
+      {error ? <p className="form-error">{error}</p> : null}
+
+      <div className="form-actions">
+        <button type="submit" className="btn primary" disabled={saving}>
+          {saving ? "Guardando…" : initial ? "Guardar cambios" : "Crear currículum"}
+        </button>
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() => router.back()}
+          disabled={saving}
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+}
