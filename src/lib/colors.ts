@@ -4,6 +4,7 @@ export const ACCENT_PALETTE = [
   { id: "navy", hex: "#1a3a5c", label: "Navy" },
   { id: "charcoal", hex: "#2f3438", label: "Carbón" },
   { id: "slate", hex: "#4a5568", label: "Pizarra" },
+  { id: "gold", hex: "#c9a227", label: "Oro" },
   { id: "rose", hex: "#c08f7e", label: "Rosa" },
   { id: "burgundy", hex: "#8b3a4a", label: "Burdeos" },
   { id: "forest", hex: "#2f6b4f", label: "Bosque" },

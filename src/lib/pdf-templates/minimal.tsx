@@ -6,15 +6,17 @@ import {
   View,
   Image,
   StyleSheet,
-} from "@react-pdf/renderer";
+  } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
-import { lighten, resolveAccentColor } from "@/lib/colors";
+import { lighten,
+  resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
   CvName,
   activeEducation,
   activeExperience,
   dateRange,
+  PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
 export function MinimalDocument({ cv }: { cv: CvRecord }) {
@@ -93,7 +95,7 @@ export function MinimalDocument({ cv }: { cv: CvRecord }) {
 
   return (
     <Document>
-      <Page size="A4" style={s.page}>
+      <Page size={PDF_PAGE_SIZE} style={s.page}>
         <View style={s.header}>
           {cv.photoData ? (
             // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image

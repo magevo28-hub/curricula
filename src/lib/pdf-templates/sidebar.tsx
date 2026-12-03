@@ -6,15 +6,18 @@ import {
   View,
   Image,
   StyleSheet,
-} from "@react-pdf/renderer";
+  } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
-import { darken, lighten, resolveAccentColor } from "@/lib/colors";
+import { darken,
+  lighten,
+  resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
   CvName,
   activeEducation,
   activeExperience,
   dateRange,
+  PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
 const SIDE = 190;
@@ -161,7 +164,7 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
 
   return (
     <Document>
-      <Page size="A4" style={s.page}>
+      <Page size={PDF_PAGE_SIZE} style={s.page}>
         <View style={s.sidebar}>
           <View style={s.photoWrap}>
             {cv.photoData ? (

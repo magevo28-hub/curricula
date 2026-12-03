@@ -204,8 +204,9 @@ export function CvForm({ initial }: Props) {
       <section className="form-panel">
         <h2>Foto de perfil</h2>
         <p className="section-hint">
-          Sube, recorta y ajusta brillo, contraste y saturación. Aparece en las
-          plantillas con foto.
+          Sube, recorta y ajusta brillo, contraste y saturación. Usa «Quitar
+          fondo» para un recorte PNG transparente (ideal con la plantilla Cutout
+          header).
         </p>
         <PhotoEditor
           value={form.photoData}

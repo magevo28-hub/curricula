@@ -3,6 +3,14 @@ import { Text, View, StyleSheet } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
 import type { CvRecord, EducationItem, ExperienceItem } from "@/lib/types";
 
+/**
+ * US Letter — 8.5 × 11 in = 215.9 × 279.4 mm = 612 × 792 pt.
+ * All CV PDF pages must use this size.
+ */
+export const PDF_PAGE_SIZE = "LETTER" as const;
+export const PDF_PAGE_WIDTH_PT = 612;
+export const PDF_PAGE_HEIGHT_PT = 792;
+
 /** Never split a word mid-token (avoids "Ros-ales"). */
 export function noHyphen(word: string): string[] {
   return [word];

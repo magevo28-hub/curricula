@@ -1,5 +1,10 @@
 import React from "react";
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  StyleSheet } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
 import { resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
@@ -9,6 +14,7 @@ import {
   activeExperience,
   BulletLine,
   dateRange,
+  PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
 export function MonoDocument({ cv }: { cv: CvRecord }) {
@@ -87,7 +93,7 @@ export function MonoDocument({ cv }: { cv: CvRecord }) {
 
   return (
     <Document>
-      <Page size="A4" style={s.page}>
+      <Page size={PDF_PAGE_SIZE} style={s.page}>
         <View style={s.header}>
           <View style={s.headerLeft}>
             <CvName

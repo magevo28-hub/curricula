@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@electric-sql/pglite"],
+  // Client-only ML libs stay out of the Node server bundle.
+  serverExternalPackages: [
+    "@electric-sql/pglite",
+    "@imgly/background-removal",
+    "onnxruntime-web",
+  ],
   turbopack: {
     rules: {
       "*.css": {

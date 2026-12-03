@@ -10,6 +10,7 @@ import { NavyDocument } from "@/lib/pdf-templates/navy";
 import { RoseDocument } from "@/lib/pdf-templates/rose";
 import { MonoDocument } from "@/lib/pdf-templates/mono";
 import { PortraitDocument } from "@/lib/pdf-templates/portrait";
+import { CutoutDocument } from "@/lib/pdf-templates/cutout";
 
 // Global: never insert mid-word hyphens in any PDF text.
 Font.registerHyphenationCallback(noHyphen);
@@ -29,6 +30,8 @@ function CvDocument({ cv }: { cv: CvRecord }) {
       return <MonoDocument cv={cv} />;
     case "portrait":
       return <PortraitDocument cv={cv} />;
+    case "cutout":
+      return <CutoutDocument cv={cv} />;
     case "sidebar":
     default:
       return <SidebarDocument cv={cv} />;

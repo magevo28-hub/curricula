@@ -5,6 +5,34 @@ import {
   TEMPLATE_IDS,
   defaultAccentForTemplate,
 } from "../src/lib/templates";
+import {
+  PDF_PAGE_HEIGHT_PT,
+  PDF_PAGE_WIDTH_PT,
+} from "../src/lib/pdf-shared";
+
+/** US Letter MediaBox: [0 0 612 792] */
+function assertLetterPage(buffer: Buffer, label: string): boolean {
+  const ascii = buffer.toString("latin1");
+  const boxes = [...ascii.matchAll(/\/MediaBox\s*\[\s*([^\]]+)\]/g)].map(
+    (m) => m[1].trim().split(/\s+/).map(Number),
+  );
+  if (boxes.length === 0) {
+    console.error(`${label}: no MediaBox found`);
+    return false;
+  }
+  for (const box of boxes) {
+    const [x0, y0, x1, y1] = box;
+    const w = Math.round(x1 - x0);
+    const h = Math.round(y1 - y0);
+    if (w !== PDF_PAGE_WIDTH_PT || h !== PDF_PAGE_HEIGHT_PT) {
+      console.error(
+        `${label}: MediaBox ${box.join(" ")} → ${w}×${h} pt (want ${PDF_PAGE_WIDTH_PT}×${PDF_PAGE_HEIGHT_PT} Letter)`,
+      );
+      return false;
+    }
+  }
+  return true;
+}
 
 const sample: Omit<CvRecord, "templateId" | "accentColor"> = {
   id: "smoke-test",
@@ -61,10 +89,11 @@ async function main() {
     const path = `${outDir}/cv-${templateId}.pdf`;
     await writeFile(path, buffer);
     const ok = buffer.subarray(0, 4).toString("utf8") === "%PDF";
+    const letter = assertLetterPage(buffer, templateId);
     console.log(
-      `${templateId}: ${buffer.length} bytes → ${path} ${ok ? "OK" : "BAD"}`,
+      `${templateId}: ${buffer.length} bytes → ${path} ${ok && letter ? "OK Letter" : "BAD"}`,
     );
-    if (!ok) process.exitCode = 1;
+    if (!ok || !letter) process.exitCode = 1;
   }
 
   // Accent override smoke on sidebar
@@ -75,9 +104,11 @@ async function main() {
   });
   const tintPath = `${outDir}/cv-sidebar-rose-accent.pdf`;
   await writeFile(tintPath, tinted);
-  const tintOk = tinted.subarray(0, 4).toString("utf8") === "%PDF";
+  const tintOk =
+    tinted.subarray(0, 4).toString("utf8") === "%PDF" &&
+    assertLetterPage(tinted, "sidebar@#c08f7e");
   console.log(
-    `sidebar@#c08f7e: ${tinted.length} bytes → ${tintPath} ${tintOk ? "OK" : "BAD"}`,
+    `sidebar@#c08f7e: ${tinted.length} bytes → ${tintPath} ${tintOk ? "OK Letter" : "BAD"}`,
   );
   if (!tintOk) process.exitCode = 1;
 }
