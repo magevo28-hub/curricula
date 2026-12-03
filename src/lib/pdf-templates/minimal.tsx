@@ -11,6 +11,7 @@ import type { CvRecord } from "@/lib/types";
 import { lighten, resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
+  CvName,
   activeEducation,
   activeExperience,
   dateRange,
@@ -46,10 +47,8 @@ export function MinimalDocument({ cv }: { cv: CvRecord }) {
     photo: { width: 72, height: 90, objectFit: "cover" },
     headerText: { flex: 1 },
     name: {
-      fontSize: 22,
       fontFamily: "Helvetica-Bold",
       letterSpacing: 1.2,
-      textTransform: "uppercase",
       marginBottom: 4,
       color: accent,
     },
@@ -101,7 +100,12 @@ export function MinimalDocument({ cv }: { cv: CvRecord }) {
             <Image src={cv.photoData} style={s.photo} />
           ) : null}
           <View style={s.headerText}>
-            <Text style={s.name}>{cv.fullName}</Text>
+            <CvName
+              fullName={cv.fullName}
+              style={s.name}
+              baseSize={22}
+              uppercase
+            />
             {cv.headline ? (
               <Text style={s.headline}>{cv.headline}</Text>
             ) : null}

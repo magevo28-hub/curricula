@@ -11,6 +11,7 @@ import type { CvRecord } from "@/lib/types";
 import { darken, lighten, resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
+  CvName,
   activeEducation,
   activeExperience,
   dateRange,
@@ -99,10 +100,8 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
     },
     name: {
       color: "#ffffff",
-      fontSize: 20,
       fontFamily: "Helvetica-Bold",
       letterSpacing: 0.8,
-      textTransform: "uppercase",
       marginBottom: 4,
     },
     headline: {
@@ -216,7 +215,12 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
 
         <View style={s.main}>
           <View style={s.header}>
-            <Text style={s.name}>{cv.fullName}</Text>
+            <CvName
+              fullName={cv.fullName}
+              style={s.name}
+              baseSize={20}
+              uppercase
+            />
             {cv.headline ? (
               <Text style={s.headline}>{cv.headline}</Text>
             ) : null}

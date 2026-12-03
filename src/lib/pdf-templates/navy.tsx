@@ -11,6 +11,7 @@ import type { CvRecord } from "@/lib/types";
 import { resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
+  CvName,
   activeEducation,
   activeExperience,
   BulletLine,
@@ -54,7 +55,6 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
       marginBottom: 8,
     },
     name: {
-      fontSize: 22,
       fontFamily: "Helvetica-Bold",
       color: accent,
       marginBottom: 4,
@@ -102,7 +102,7 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
       <Page size="A4" style={s.page}>
         <View style={s.header}>
           <View style={s.headerLeft}>
-            <Text style={s.name}>{cv.fullName}</Text>
+            <CvName fullName={cv.fullName} style={s.name} baseSize={22} />
             {cv.headline ? (
               <Text style={s.headline}>{cv.headline}</Text>
             ) : null}

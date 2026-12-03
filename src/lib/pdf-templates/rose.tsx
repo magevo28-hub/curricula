@@ -11,6 +11,7 @@ import type { CvRecord } from "@/lib/types";
 import { contrastText, lighten, resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
+  CvName,
   activeEducation,
   activeExperience,
   dateRange,
@@ -110,7 +111,6 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
       paddingHorizontal: 24,
     },
     name: {
-      fontSize: 22,
       fontFamily: "Times-Bold",
       color: "#1a1a1a",
       marginBottom: 4,
@@ -228,7 +228,7 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
 
         <View style={s.main}>
           <View style={s.headerBand}>
-            <Text style={s.name}>{cv.fullName}</Text>
+            <CvName fullName={cv.fullName} style={s.name} baseSize={22} />
             {cv.headline ? (
               <Text style={s.headline}>{cv.headline}</Text>
             ) : null}

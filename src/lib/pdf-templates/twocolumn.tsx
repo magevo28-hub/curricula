@@ -11,11 +11,13 @@ import type { CvRecord } from "@/lib/types";
 import { resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
+  CvName,
   activeEducation,
   activeExperience,
   BulletLine,
   dateRange,
-  splitName,
+  nameLines,
+  noHyphen,
 } from "@/lib/pdf-shared";
 
 const SIDE = 200;
@@ -25,7 +27,7 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
     cv.accentColor,
     defaultAccentForTemplate("twocolumn"),
   );
-  const { first, rest } = splitName(cv.fullName);
+  const lines = nameLines(cv.fullName);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
 
@@ -80,9 +82,8 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
       paddingHorizontal: 26,
       backgroundColor: "#ffffff",
     },
-    firstName: { fontSize: 18, color: "#6b7280", marginBottom: 2 },
+    firstName: { fontSize: 16, color: "#6b7280", marginBottom: 2 },
     lastName: {
-      fontSize: 24,
       fontFamily: "Helvetica-Bold",
       color: "#111827",
       marginBottom: 12,
@@ -148,8 +149,20 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
         </View>
 
         <View style={s.main}>
-          <Text style={s.firstName}>{first}</Text>
-          {rest ? <Text style={s.lastName}>{rest}</Text> : null}
+          {lines.length > 1 ? (
+            <>
+              <Text style={s.firstName} hyphenationCallback={noHyphen}>
+                {lines[0]}
+              </Text>
+              <CvName
+                fullName={lines.slice(1).join(" ")}
+                style={s.lastName}
+                baseSize={22}
+              />
+            </>
+          ) : (
+            <CvName fullName={cv.fullName} style={s.lastName} baseSize={22} />
+          )}
           {cv.headline ? (
             <Text style={{ color: accent, marginBottom: 10, fontSize: 10 }}>
               {cv.headline}
