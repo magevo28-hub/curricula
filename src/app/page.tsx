@@ -1,14 +1,23 @@
 import Link from "next/link";
 import { SearchBox } from "@/components/SearchBox";
+import { SignedOut } from "@/components/SignedOut";
 import { listCvs } from "@/lib/cvs";
+import { getPageViewer } from "@/lib/viewer";
+
+export const dynamic = "force-dynamic";
 
 type Props = {
   searchParams: Promise<{ q?: string }>;
 };
 
 export default async function HomePage({ searchParams }: Props) {
+  const viewer = await getPageViewer();
+  if (!viewer.ok) {
+    return <SignedOut reason={viewer.reason} />;
+  }
+
   const { q = "" } = await searchParams;
-  const cvs = await listCvs(q);
+  const cvs = await listCvs(viewer.ownerId, q);
 
   return (
     <main>
@@ -16,13 +25,13 @@ export default async function HomePage({ searchParams }: Props) {
         <h1>Currículums claros, listos para enviar.</h1>
         <p>
           Escribe el perfil, guárdalo, encuéntralo por nombre y descarga el PDF
-          cuando lo necesites.
+          cuando lo necesites. Solo tú ves tus currículums.
         </p>
         <div className="hero-actions">
           <Link href="/cvs/new" className="btn primary">
             Crear currículum
           </Link>
-          <span className="brand-sub">v1 · formulario + base de datos + PDF</span>
+          <span className="brand-sub">v1 · privado por cuenta · PDF</span>
         </div>
       </section>
 

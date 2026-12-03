@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { PhotoEditor } from "@/components/PhotoEditor";
+import { TEMPLATES, type TemplateId } from "@/lib/templates";
 import {
   emptyCv,
   emptyEducation,
@@ -36,6 +38,8 @@ export function CvForm({ initial }: Props) {
             initial.education.length > 0
               ? initial.education
               : [emptyEducation()],
+          templateId: initial.templateId,
+          photoData: initial.photoData,
         }
       : emptyCv(),
   );
@@ -100,6 +104,52 @@ export function CvForm({ initial }: Props) {
 
   return (
     <form className="cv-form" onSubmit={onSubmit}>
+      <section className="form-panel">
+        <h2>Plantilla PDF</h2>
+        <p className="section-hint">
+          Elige el diseño del PDF. Se guarda con el currículum.
+        </p>
+        <div className="template-grid" role="radiogroup" aria-label="Plantilla">
+          {TEMPLATES.map((template) => {
+            const selected = form.templateId === template.id;
+            return (
+              <button
+                key={template.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                className={`template-card${selected ? " is-selected" : ""}`}
+                onClick={() =>
+                  updateField("templateId", template.id as TemplateId)
+                }
+              >
+                <span
+                  className="template-swatch"
+                  style={{ background: template.accent }}
+                  aria-hidden
+                />
+                <span className="template-card-body">
+                  <strong>{template.name}</strong>
+                  <span>{template.description}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="form-panel">
+        <h2>Foto de perfil</h2>
+        <p className="section-hint">
+          Sube, recorta y ajusta brillo, contraste y saturación. Aparece en las
+          plantillas con foto.
+        </p>
+        <PhotoEditor
+          value={form.photoData}
+          onChange={(photoData) => updateField("photoData", photoData)}
+        />
+      </section>
+
       <section className="form-panel">
         <h2>Datos personales</h2>
         <p className="section-hint">Lo esencial para identificar el currículum.</p>

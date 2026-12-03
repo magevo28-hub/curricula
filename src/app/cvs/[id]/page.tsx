@@ -1,16 +1,28 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteButton } from "@/components/DeleteButton";
+import { SignedOut } from "@/components/SignedOut";
 import { getCv } from "@/lib/cvs";
+import { TEMPLATES } from "@/lib/templates";
+import { getPageViewer } from "@/lib/viewer";
+
+export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
 export default async function CvDetailPage({ params }: Props) {
+  const viewer = await getPageViewer();
+  if (!viewer.ok) {
+    return <SignedOut reason={viewer.reason} />;
+  }
+
   const { id } = await params;
-  const cv = await getCv(id);
+  const cv = await getCv(viewer.ownerId, id);
   if (!cv) notFound();
+  const template =
+    TEMPLATES.find((t) => t.id === cv.templateId) ?? TEMPLATES[0];
 
   return (
     <main>
@@ -33,11 +45,26 @@ export default async function CvDetailPage({ params }: Props) {
       <div className="detail-grid">
         <section className="detail-card">
           <h2>Perfil</h2>
-          <p className="contact-line">
-            {[cv.email, cv.phone, cv.location].filter(Boolean).join(" · ") ||
-              "Sin datos de contacto"}
-          </p>
-          <p>{cv.summary || "Sin resumen todavía."}</p>
+          <div className="detail-profile-row">
+            {cv.photoData ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={cv.photoData}
+                alt={`Foto de ${cv.fullName}`}
+                className="detail-photo"
+              />
+            ) : null}
+            <div>
+              <p className="contact-line">
+                {[cv.email, cv.phone, cv.location].filter(Boolean).join(" · ") ||
+                  "Sin datos de contacto"}
+              </p>
+              <p className="contact-line">
+                Plantilla: <strong>{template.name}</strong>
+              </p>
+              <p>{cv.summary || "Sin resumen todavía."}</p>
+            </div>
+          </div>
         </section>
 
         <section className="detail-card">

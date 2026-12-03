@@ -2,6 +2,12 @@
 
 App web para crear currículums, guardarlos en Postgres (PGlite en local), buscar por nombre, editar y descargar PDF.
 
+## v2
+
+- 4 plantillas PDF: `sidebar`, `twocolumn`, `minimal`, `navy`
+- Foto de perfil con recorte + brillo/contraste/saturación (se guarda con el CV)
+- Auth por Cursor identity (`owner_id`); sin listado público
+
 ## Stack
 
 - Next.js App Router + TypeScript

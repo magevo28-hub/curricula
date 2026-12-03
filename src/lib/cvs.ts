@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "@/lib/db";
+import { DEFAULT_TEMPLATE_ID } from "@/lib/templates";
 import {
   type CvInput,
   type CvRecord,
@@ -7,56 +8,76 @@ import {
   rowToCv,
 } from "@/lib/types";
 
-export async function listCvs(query?: string): Promise<CvRecord[]> {
-  await ensureSeed();
+export async function listCvs(
+  ownerId: string,
+  query?: string,
+): Promise<CvRecord[]> {
+  await ensureSeed(ownerId);
   const q = query?.trim();
   if (q) {
     const rows = await sql<CvRow>(
       `select * from cvs
-       where lower(full_name) like lower($1)
+       where owner_id = $1
+         and lower(full_name) like lower($2)
        order by updated_at desc`,
-      [`%${q}%`],
+      [ownerId, `%${q}%`],
     );
     return rows.map(rowToCv);
   }
   const rows = await sql<CvRow>(
-    `select * from cvs order by updated_at desc`,
+    `select * from cvs
+     where owner_id = $1
+     order by updated_at desc`,
+    [ownerId],
   );
   return rows.map(rowToCv);
 }
 
-export async function getCv(id: string): Promise<CvRecord | null> {
-  await ensureSeed();
-  const rows = await sql<CvRow>(`select * from cvs where id = $1`, [id]);
+export async function getCv(
+  ownerId: string,
+  id: string,
+): Promise<CvRecord | null> {
+  await ensureSeed(ownerId);
+  const rows = await sql<CvRow>(
+    `select * from cvs where id = $1 and owner_id = $2`,
+    [id, ownerId],
+  );
   return rows[0] ? rowToCv(rows[0]) : null;
 }
 
-export async function createCv(input: CvInput): Promise<CvRecord> {
-  await ensureSeed();
-  return insertCv(input);
+export async function createCv(
+  ownerId: string,
+  input: CvInput,
+): Promise<CvRecord> {
+  await ensureSeed(ownerId);
+  return insertCv(ownerId, input);
 }
 
 export async function updateCv(
+  ownerId: string,
   id: string,
   input: CvInput,
 ): Promise<CvRecord | null> {
-  await ensureSeed();
+  await ensureSeed(ownerId);
   const rows = await sql<CvRow>(
     `update cvs set
-      full_name = $2,
-      email = $3,
-      phone = $4,
-      location = $5,
-      headline = $6,
-      summary = $7,
-      skills = $8,
-      experience = $9::jsonb,
-      education = $10::jsonb,
+      full_name = $3,
+      email = $4,
+      phone = $5,
+      location = $6,
+      headline = $7,
+      summary = $8,
+      skills = $9,
+      experience = $10::jsonb,
+      education = $11::jsonb,
+      template_id = $12,
+      photo_data = $13,
       updated_at = now()
-    where id = $1
+    where id = $1 and owner_id = $2
     returning *`,
     [
       id,
+      ownerId,
       input.fullName,
       input.email,
       input.phone,
@@ -66,33 +87,42 @@ export async function updateCv(
       input.skills,
       JSON.stringify(input.experience),
       JSON.stringify(input.education),
+      input.templateId,
+      input.photoData,
     ],
   );
   return rows[0] ? rowToCv(rows[0]) : null;
 }
 
-export async function deleteCv(id: string): Promise<boolean> {
-  await ensureSeed();
+export async function deleteCv(
+  ownerId: string,
+  id: string,
+): Promise<boolean> {
+  await ensureSeed(ownerId);
   const rows = await sql<{ id: string }>(
-    `delete from cvs where id = $1 returning id`,
-    [id],
+    `delete from cvs where id = $1 and owner_id = $2 returning id`,
+    [id, ownerId],
   );
   return rows.length > 0;
 }
 
-async function insertCv(input: CvInput): Promise<CvRecord> {
+async function insertCv(
+  ownerId: string,
+  input: CvInput,
+): Promise<CvRecord> {
   const id = randomUUID();
   const rows = await sql<CvRow>(
     `insert into cvs (
-      id, full_name, email, phone, location, headline, summary,
-      skills, experience, education
+      id, owner_id, full_name, email, phone, location, headline, summary,
+      skills, experience, education, template_id, photo_data
     ) values (
-      $1, $2, $3, $4, $5, $6, $7,
-      $8, $9::jsonb, $10::jsonb
+      $1, $2, $3, $4, $5, $6, $7, $8,
+      $9, $10::jsonb, $11::jsonb, $12, $13
     )
     returning *`,
     [
       id,
+      ownerId,
       input.fullName,
       input.email,
       input.phone,
@@ -102,25 +132,34 @@ async function insertCv(input: CvInput): Promise<CvRecord> {
       input.skills,
       JSON.stringify(input.experience),
       JSON.stringify(input.education),
+      input.templateId || DEFAULT_TEMPLATE_ID,
+      input.photoData,
     ],
   );
   return rowToCv(rows[0]);
 }
 
-type SeedGlobal = { __cvBuilderSeed?: Promise<void> };
+type SeedGlobal = { __cvBuilderSeed?: Map<string, Promise<void>> };
 const seedGlobal = globalThis as typeof globalThis & SeedGlobal;
 
-async function ensureSeed(): Promise<void> {
-  seedGlobal.__cvBuilderSeed ??= seedIfEmpty().catch((error: unknown) => {
-    seedGlobal.__cvBuilderSeed = undefined;
-    throw error;
-  });
-  await seedGlobal.__cvBuilderSeed;
+async function ensureSeed(ownerId: string): Promise<void> {
+  seedGlobal.__cvBuilderSeed ??= new Map();
+  const map = seedGlobal.__cvBuilderSeed;
+  let pending = map.get(ownerId);
+  if (!pending) {
+    pending = seedIfEmpty(ownerId).catch((error: unknown) => {
+      map.delete(ownerId);
+      throw error;
+    });
+    map.set(ownerId, pending);
+  }
+  await pending;
 }
 
-async function seedIfEmpty(): Promise<void> {
+async function seedIfEmpty(ownerId: string): Promise<void> {
   const countRows = await sql<{ count: string | number }>(
-    `select count(*)::int as count from cvs`,
+    `select count(*)::int as count from cvs where owner_id = $1`,
+    [ownerId],
   );
   const count = Number(countRows[0]?.count ?? 0);
   if (count > 0) return;
@@ -168,6 +207,8 @@ async function seedIfEmpty(): Promise<void> {
           endDate: "2018",
         },
       ],
+      templateId: "sidebar",
+      photoData: null,
     },
     {
       fullName: "Luis Herrera Campos",
@@ -197,10 +238,12 @@ async function seedIfEmpty(): Promise<void> {
           endDate: "2020",
         },
       ],
+      templateId: "navy",
+      photoData: null,
     },
   ];
 
   for (const sample of samples) {
-    await insertCv(sample);
+    await insertCv(ownerId, sample);
   }
 }
