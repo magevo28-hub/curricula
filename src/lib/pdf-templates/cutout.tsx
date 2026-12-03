@@ -6,9 +6,10 @@ import {
   View,
   Image,
   StyleSheet,
-} from "@react-pdf/renderer";
+  } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
-import { lighten, resolveAccentColor } from "@/lib/colors";
+import { lighten,
+  resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
   CvName,
@@ -16,6 +17,7 @@ import {
   activeExperience,
   dateRange,
   noHyphen,
+  PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
 const HEADER_H = 168;
@@ -130,7 +132,7 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
       paddingTop: 18,
       paddingBottom: 24,
       paddingHorizontal: SIDE_PAD,
-      minHeight: 674,
+      minHeight: "100%",
     },
     sideSection: { marginBottom: 16 },
     sideTitle: {
@@ -213,7 +215,7 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
 
   return (
     <Document>
-      <Page size="A4" style={s.page}>
+      <Page size={PDF_PAGE_SIZE} style={s.page}>
         <View style={s.header}>
           <View style={s.photoCol}>
             {cv.photoData ? (

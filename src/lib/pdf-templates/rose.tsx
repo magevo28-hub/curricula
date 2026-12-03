@@ -6,15 +6,18 @@ import {
   View,
   Image,
   StyleSheet,
-} from "@react-pdf/renderer";
+  } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
-import { contrastText, lighten, resolveAccentColor } from "@/lib/colors";
+import { contrastText,
+  lighten,
+  resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
   CvName,
   activeEducation,
   activeExperience,
   dateRange,
+  PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
 const SIDE = 185;
@@ -166,7 +169,7 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
 
   return (
     <Document>
-      <Page size="A4" style={s.page}>
+      <Page size={PDF_PAGE_SIZE} style={s.page}>
         <View style={s.sidebar}>
           <View style={s.photoWrap}>
             <View style={s.photoRing}>

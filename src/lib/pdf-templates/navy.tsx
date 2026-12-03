@@ -6,7 +6,7 @@ import {
   View,
   Image,
   StyleSheet,
-} from "@react-pdf/renderer";
+  } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
 import { resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
@@ -16,6 +16,7 @@ import {
   activeExperience,
   BulletLine,
   dateRange,
+  PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
 export function NavyDocument({ cv }: { cv: CvRecord }) {
@@ -99,7 +100,7 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
 
   return (
     <Document>
-      <Page size="A4" style={s.page}>
+      <Page size={PDF_PAGE_SIZE} style={s.page}>
         <View style={s.header}>
           <View style={s.headerLeft}>
             <CvName fullName={cv.fullName} style={s.name} baseSize={22} />

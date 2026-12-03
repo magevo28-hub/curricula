@@ -6,7 +6,7 @@ import {
   View,
   Image,
   StyleSheet,
-} from "@react-pdf/renderer";
+  } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
 import { resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
@@ -17,6 +17,7 @@ import {
   BulletLine,
   dateRange,
   noHyphen,
+  PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
 function initials(name: string): string {
@@ -146,7 +147,7 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
 
   return (
     <Document>
-      <Page size="A4" style={s.page}>
+      <Page size={PDF_PAGE_SIZE} style={s.page}>
         <View style={s.nameBand}>
           {cv.headline ? (
             <Text style={s.headline} hyphenationCallback={noHyphen}>
