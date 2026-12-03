@@ -1,6 +1,15 @@
 import { CvForm } from "@/components/CvForm";
+import { SignedOut } from "@/components/SignedOut";
+import { getPageViewer } from "@/lib/viewer";
 
-export default function NewCvPage() {
+export const dynamic = "force-dynamic";
+
+export default async function NewCvPage() {
+  const viewer = await getPageViewer();
+  if (!viewer.ok) {
+    return <SignedOut reason={viewer.reason} />;
+  }
+
   return (
     <main>
       <div className="page-head">

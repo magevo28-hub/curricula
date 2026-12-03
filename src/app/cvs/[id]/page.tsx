@@ -1,15 +1,24 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DeleteButton } from "@/components/DeleteButton";
+import { SignedOut } from "@/components/SignedOut";
 import { getCv } from "@/lib/cvs";
+import { getPageViewer } from "@/lib/viewer";
+
+export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
 export default async function CvDetailPage({ params }: Props) {
+  const viewer = await getPageViewer();
+  if (!viewer.ok) {
+    return <SignedOut reason={viewer.reason} />;
+  }
+
   const { id } = await params;
-  const cv = await getCv(id);
+  const cv = await getCv(viewer.ownerId, id);
   if (!cv) notFound();
 
   return (
