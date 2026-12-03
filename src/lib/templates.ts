@@ -1,48 +1,93 @@
+import { DEFAULT_ACCENT_COLOR } from "@/lib/colors";
+
 export const TEMPLATE_IDS = [
   "sidebar",
   "twocolumn",
   "minimal",
   "navy",
+  "rose",
+  "mono",
+  "portrait",
 ] as const;
 
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
+
+/** Structural layout family used by the thumbnail miniatures. */
+export type TemplateLayout =
+  | "sidebar-header"
+  | "sidebar-plain"
+  | "minimal-header"
+  | "bars"
+  | "rose-tint"
+  | "mono-split"
+  | "portrait-timeline";
 
 export type TemplateMeta = {
   id: TemplateId;
   name: string;
   description: string;
   supportsPhoto: boolean;
-  accent: string;
+  /** Suggested default accent when the user picks this plantilla. */
+  defaultAccent: string;
+  layout: TemplateLayout;
 };
 
 export const TEMPLATES: TemplateMeta[] = [
   {
     id: "sidebar",
-    name: "Sidebar azul",
-    description: "Columna azul con foto circular, contacto y skills a la izquierda.",
+    name: "Sidebar clásica",
+    description: "Columna de color con foto circular y cabecera oscura.",
     supportsPhoto: true,
-    accent: "#3a6ea5",
+    defaultAccent: "#3a6ea5",
+    layout: "sidebar-header",
   },
   {
     id: "twocolumn",
     name: "Dos columnas",
-    description: "Sidebar carbón con resumen; experiencia y skills a la derecha.",
+    description: "Sidebar de color con resumen; experiencia a la derecha.",
     supportsPhoto: true,
-    accent: "#2f3438",
+    defaultAccent: "#2f3438",
+    layout: "sidebar-plain",
   },
   {
     id: "minimal",
     name: "Minimal",
     description: "Encabezado claro con foto rectangular y cuerpo de dos columnas.",
     supportsPhoto: true,
-    accent: "#4a4a4a",
+    defaultAccent: "#4a4a4a",
+    layout: "minimal-header",
   },
   {
     id: "navy",
-    name: "Barras navy",
-    description: "Barras navy de sección; cabecera con nombre y contacto.",
+    name: "Barras de sección",
+    description: "Barras de color en cada sección; cabecera con nombre y contacto.",
     supportsPhoto: true,
-    accent: "#1a3a5c",
+    defaultAccent: "#1a3a5c",
+    layout: "bars",
+  },
+  {
+    id: "rose",
+    name: "Sidebar tintada",
+    description: "Sidebar + banda clara en el nombre; timeline en experiencia.",
+    supportsPhoto: true,
+    defaultAccent: "#c08f7e",
+    layout: "rose-tint",
+  },
+  {
+    id: "mono",
+    name: "Mono minimal",
+    description: "Blanco limpio, líneas finas y tipografía austera.",
+    supportsPhoto: false,
+    defaultAccent: "#2a2a2a",
+    layout: "mono-split",
+  },
+  {
+    id: "portrait",
+    name: "Foto en cabecera",
+    description: "Foto circular arriba y línea vertical de acento a la izquierda.",
+    supportsPhoto: true,
+    defaultAccent: "#c08f7e",
+    layout: "portrait-timeline",
   },
 ];
 
@@ -57,4 +102,13 @@ export function isTemplateId(value: unknown): value is TemplateId {
 
 export function resolveTemplateId(value: unknown): TemplateId {
   return isTemplateId(value) ? value : DEFAULT_TEMPLATE_ID;
+}
+
+export function templateMeta(id: TemplateId): TemplateMeta {
+  return TEMPLATES.find((t) => t.id === id) ?? TEMPLATES[0];
+}
+
+export function defaultAccentForTemplate(id: unknown): string {
+  if (isTemplateId(id)) return templateMeta(id).defaultAccent;
+  return DEFAULT_ACCENT_COLOR;
 }

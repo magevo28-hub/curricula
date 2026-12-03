@@ -8,6 +8,8 @@ import {
   StyleSheet,
 } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
+import { resolveAccentColor } from "@/lib/colors";
+import { defaultAccentForTemplate } from "@/lib/templates";
 import {
   activeEducation,
   activeExperience,
@@ -16,92 +18,96 @@ import {
   splitName,
 } from "@/lib/pdf-shared";
 
-const CHARCOAL = "#2f3438";
 const SIDE = 200;
 
-const s = StyleSheet.create({
-  page: {
-    flexDirection: "row",
-    fontFamily: "Helvetica",
-    fontSize: 9.5,
-    color: "#1a1a1a",
-  },
-  sidebar: {
-    width: SIDE,
-    backgroundColor: CHARCOAL,
-    color: "#ffffff",
-    paddingTop: 28,
-    paddingBottom: 28,
-    paddingHorizontal: 18,
-    minHeight: "100%",
-  },
-  photoWrap: { alignItems: "center", marginBottom: 20 },
-  photo: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    borderWidth: 2,
-    borderColor: "#ffffff",
-    objectFit: "cover",
-  },
-  sideSection: {
-    marginBottom: 16,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.25)",
-  },
-  sideTitle: {
-    fontSize: 10,
-    fontFamily: "Helvetica-Bold",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    marginBottom: 8,
-  },
-  sideText: { color: "#e8eaeb", lineHeight: 1.45, fontSize: 9, marginBottom: 4 },
-  main: {
-    flex: 1,
-    paddingTop: 32,
-    paddingBottom: 28,
-    paddingHorizontal: 26,
-    backgroundColor: "#ffffff",
-  },
-  firstName: {
-    fontSize: 18,
-    color: "#6b7280",
-    marginBottom: 2,
-  },
-  lastName: {
-    fontSize: 24,
-    fontFamily: "Helvetica-Bold",
-    color: "#111827",
-    marginBottom: 12,
-  },
-  contactRow: { marginBottom: 4, color: "#374151", fontSize: 9 },
-  divider: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#d1d5db",
-    marginVertical: 14,
-  },
-  sectionTitle: {
-    fontSize: 11,
-    fontFamily: "Helvetica-Bold",
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    marginBottom: 10,
-    color: "#111827",
-  },
-  item: { marginBottom: 12 },
-  dates: { color: "#6b7280", fontSize: 8.5, marginBottom: 2 },
-  company: { fontFamily: "Helvetica-Bold", fontSize: 10.5, marginBottom: 1 },
-  role: { color: "#374151", fontSize: 9.5, marginBottom: 4 },
-  body: { color: "#374151", lineHeight: 1.45, fontSize: 9 },
-  skill: { marginBottom: 3, color: "#374151", fontSize: 9 },
-});
-
 export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
+  const accent = resolveAccentColor(
+    cv.accentColor,
+    defaultAccentForTemplate("twocolumn"),
+  );
   const { first, rest } = splitName(cv.fullName);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+
+  const s = StyleSheet.create({
+    page: {
+      flexDirection: "row",
+      fontFamily: "Helvetica",
+      fontSize: 9.5,
+      color: "#1a1a1a",
+    },
+    sidebar: {
+      width: SIDE,
+      backgroundColor: accent,
+      color: "#ffffff",
+      paddingTop: 28,
+      paddingBottom: 28,
+      paddingHorizontal: 18,
+      minHeight: "100%",
+    },
+    photoWrap: { alignItems: "center", marginBottom: 20 },
+    photo: {
+      width: 100,
+      height: 100,
+      borderRadius: 50,
+      borderWidth: 2,
+      borderColor: "#ffffff",
+      objectFit: "cover",
+    },
+    sideSection: {
+      marginBottom: 16,
+      paddingTop: 10,
+      borderTopWidth: 1,
+      borderTopColor: "rgba(255,255,255,0.25)",
+    },
+    sideTitle: {
+      fontSize: 10,
+      fontFamily: "Helvetica-Bold",
+      letterSpacing: 1,
+      textTransform: "uppercase",
+      marginBottom: 8,
+    },
+    sideText: {
+      color: "#e8eaeb",
+      lineHeight: 1.45,
+      fontSize: 9,
+      marginBottom: 4,
+    },
+    main: {
+      flex: 1,
+      paddingTop: 32,
+      paddingBottom: 28,
+      paddingHorizontal: 26,
+      backgroundColor: "#ffffff",
+    },
+    firstName: { fontSize: 18, color: "#6b7280", marginBottom: 2 },
+    lastName: {
+      fontSize: 24,
+      fontFamily: "Helvetica-Bold",
+      color: "#111827",
+      marginBottom: 12,
+    },
+    contactRow: { marginBottom: 4, color: "#374151", fontSize: 9 },
+    divider: {
+      borderBottomWidth: 1,
+      borderBottomColor: "#d1d5db",
+      marginVertical: 14,
+    },
+    sectionTitle: {
+      fontSize: 11,
+      fontFamily: "Helvetica-Bold",
+      letterSpacing: 1,
+      textTransform: "uppercase",
+      marginBottom: 10,
+      color: accent,
+    },
+    item: { marginBottom: 12 },
+    dates: { color: "#6b7280", fontSize: 8.5, marginBottom: 2 },
+    company: { fontFamily: "Helvetica-Bold", fontSize: 10.5, marginBottom: 1 },
+    role: { color: "#374151", fontSize: 9.5, marginBottom: 4 },
+    body: { color: "#374151", lineHeight: 1.45, fontSize: 9 },
+    skill: { marginBottom: 3, color: "#374151", fontSize: 9 },
+  });
 
   return (
     <Document>
@@ -145,7 +151,7 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
           <Text style={s.firstName}>{first}</Text>
           {rest ? <Text style={s.lastName}>{rest}</Text> : null}
           {cv.headline ? (
-            <Text style={{ color: "#4b5563", marginBottom: 10, fontSize: 10 }}>
+            <Text style={{ color: accent, marginBottom: 10, fontSize: 10 }}>
               {cv.headline}
             </Text>
           ) : null}

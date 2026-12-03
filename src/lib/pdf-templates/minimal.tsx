@@ -8,90 +8,89 @@ import {
   StyleSheet,
 } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
+import { lighten, resolveAccentColor } from "@/lib/colors";
+import { defaultAccentForTemplate } from "@/lib/templates";
 import {
   activeEducation,
   activeExperience,
   dateRange,
 } from "@/lib/pdf-shared";
 
-const INK = "#222222";
-const MUTED = "#5a5a5a";
-const LINE = "#d8d8d8";
-const HEADER_BG = "#f2f2f2";
-
-const s = StyleSheet.create({
-  page: {
-    fontFamily: "Helvetica",
-    fontSize: 9.5,
-    color: INK,
-    paddingBottom: 28,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: HEADER_BG,
-    paddingVertical: 20,
-    paddingHorizontal: 32,
-    gap: 18,
-  },
-  photo: {
-    width: 72,
-    height: 90,
-    objectFit: "cover",
-  },
-  headerText: { flex: 1 },
-  name: {
-    fontSize: 22,
-    fontFamily: "Helvetica-Bold",
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  headline: {
-    fontSize: 10,
-    color: MUTED,
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-  },
-  about: {
-    paddingHorizontal: 32,
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
-  sectionTitle: {
-    fontSize: 10,
-    fontFamily: "Helvetica-Bold",
-    letterSpacing: 1.1,
-    textTransform: "uppercase",
-    marginBottom: 6,
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: LINE,
-  },
-  body: { color: MUTED, lineHeight: 1.45, fontSize: 9.5 },
-  columns: {
-    flexDirection: "row",
-    paddingHorizontal: 32,
-    paddingTop: 8,
-    gap: 18,
-  },
-  left: { width: 170 },
-  right: { flex: 1 },
-  vline: {
-    width: 1,
-    backgroundColor: LINE,
-    marginRight: 0,
-  },
-  block: { marginBottom: 14 },
-  item: { marginBottom: 10 },
-  itemTitle: { fontFamily: "Helvetica-Bold", fontSize: 10, marginBottom: 2 },
-  itemMeta: { color: MUTED, fontSize: 8.5, marginBottom: 3 },
-  contactLine: { marginBottom: 5, color: MUTED, fontSize: 9 },
-});
-
 export function MinimalDocument({ cv }: { cv: CvRecord }) {
+  const accent = resolveAccentColor(
+    cv.accentColor,
+    defaultAccentForTemplate("minimal"),
+  );
+  const headerBg = lighten(accent, 0.88);
+  const line = lighten(accent, 0.7);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+
+  const s = StyleSheet.create({
+    page: {
+      fontFamily: "Helvetica",
+      fontSize: 9.5,
+      color: "#222222",
+      paddingBottom: 28,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: headerBg,
+      paddingVertical: 20,
+      paddingHorizontal: 32,
+      gap: 18,
+      borderBottomWidth: 3,
+      borderBottomColor: accent,
+    },
+    photo: { width: 72, height: 90, objectFit: "cover" },
+    headerText: { flex: 1 },
+    name: {
+      fontSize: 22,
+      fontFamily: "Helvetica-Bold",
+      letterSpacing: 1.2,
+      textTransform: "uppercase",
+      marginBottom: 4,
+      color: accent,
+    },
+    headline: {
+      fontSize: 10,
+      color: "#5a5a5a",
+      letterSpacing: 0.8,
+      textTransform: "uppercase",
+    },
+    about: {
+      paddingHorizontal: 32,
+      paddingTop: 16,
+      paddingBottom: 8,
+    },
+    sectionTitle: {
+      fontSize: 10,
+      fontFamily: "Helvetica-Bold",
+      letterSpacing: 1.1,
+      textTransform: "uppercase",
+      marginBottom: 6,
+      paddingBottom: 4,
+      borderBottomWidth: 1,
+      borderBottomColor: line,
+      color: accent,
+    },
+    body: { color: "#5a5a5a", lineHeight: 1.45, fontSize: 9.5 },
+    columns: {
+      flexDirection: "row",
+      paddingHorizontal: 32,
+      paddingTop: 8,
+      gap: 18,
+    },
+    left: { width: 170 },
+    right: { flex: 1 },
+    vline: { width: 1, backgroundColor: line },
+    block: { marginBottom: 14 },
+    item: { marginBottom: 10 },
+    itemTitle: { fontFamily: "Helvetica-Bold", fontSize: 10, marginBottom: 2 },
+    itemMeta: { color: "#5a5a5a", fontSize: 8.5, marginBottom: 3 },
+    contactLine: { marginBottom: 5, color: "#5a5a5a", fontSize: 9 },
+  });
 
   return (
     <Document>
@@ -120,12 +119,8 @@ export function MinimalDocument({ cv }: { cv: CvRecord }) {
           <View style={s.left}>
             <View style={s.block}>
               <Text style={s.sectionTitle}>Contacto</Text>
-              {cv.email ? (
-                <Text style={s.contactLine}>{cv.email}</Text>
-              ) : null}
-              {cv.phone ? (
-                <Text style={s.contactLine}>{cv.phone}</Text>
-              ) : null}
+              {cv.email ? <Text style={s.contactLine}>{cv.email}</Text> : null}
+              {cv.phone ? <Text style={s.contactLine}>{cv.phone}</Text> : null}
               {cv.location ? (
                 <Text style={s.contactLine}>{cv.location}</Text>
               ) : null}

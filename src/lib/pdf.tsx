@@ -6,6 +6,9 @@ import { SidebarDocument } from "@/lib/pdf-templates/sidebar";
 import { TwoColumnDocument } from "@/lib/pdf-templates/twocolumn";
 import { MinimalDocument } from "@/lib/pdf-templates/minimal";
 import { NavyDocument } from "@/lib/pdf-templates/navy";
+import { RoseDocument } from "@/lib/pdf-templates/rose";
+import { MonoDocument } from "@/lib/pdf-templates/mono";
+import { PortraitDocument } from "@/lib/pdf-templates/portrait";
 
 function CvDocument({ cv }: { cv: CvRecord }) {
   const templateId: TemplateId = resolveTemplateId(cv.templateId);
@@ -16,6 +19,12 @@ function CvDocument({ cv }: { cv: CvRecord }) {
       return <MinimalDocument cv={cv} />;
     case "navy":
       return <NavyDocument cv={cv} />;
+    case "rose":
+      return <RoseDocument cv={cv} />;
+    case "mono":
+      return <MonoDocument cv={cv} />;
+    case "portrait":
+      return <PortraitDocument cv={cv} />;
     case "sidebar":
     default:
       return <SidebarDocument cv={cv} />;

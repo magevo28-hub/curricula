@@ -1,8 +1,10 @@
 import {
   DEFAULT_TEMPLATE_ID,
+  defaultAccentForTemplate,
   resolveTemplateId,
   type TemplateId,
 } from "@/lib/templates";
+import { resolveAccentColor } from "@/lib/colors";
 
 export type { TemplateId };
 
@@ -33,6 +35,8 @@ export type CvInput = {
   experience: ExperienceItem[];
   education: EducationItem[];
   templateId: TemplateId;
+  /** Hex accent used by PDF templates, e.g. #3a6ea5 */
+  accentColor: string;
   /** JPEG/PNG data URL, or null/empty when cleared */
   photoData: string | null;
 };
@@ -55,6 +59,7 @@ export type CvRow = {
   experience: ExperienceItem[] | string | null;
   education: EducationItem[] | string | null;
   template_id?: string | null;
+  accent_color?: string | null;
   photo_data?: string | null;
   created_at: Date | string;
   updated_at: Date | string;
@@ -95,6 +100,7 @@ export function emptyCv(): CvInput {
     experience: [emptyExperience()],
     education: [emptyEducation()],
     templateId: DEFAULT_TEMPLATE_ID,
+    accentColor: defaultAccentForTemplate(DEFAULT_TEMPLATE_ID),
     photoData: null,
   };
 }
@@ -126,6 +132,7 @@ function normalizePhotoData(value: unknown): string | null {
 }
 
 export function rowToCv(row: CvRow): CvRecord {
+  const templateId = resolveTemplateId(row.template_id);
   return {
     id: row.id,
     fullName: row.full_name,
@@ -137,7 +144,11 @@ export function rowToCv(row: CvRow): CvRecord {
     skills: Array.isArray(row.skills) ? row.skills : [],
     experience: parseJsonArray<ExperienceItem>(row.experience),
     education: parseJsonArray<EducationItem>(row.education),
-    templateId: resolveTemplateId(row.template_id),
+    templateId,
+    accentColor: resolveAccentColor(
+      row.accent_color,
+      defaultAccentForTemplate(templateId),
+    ),
     photoData: row.photo_data ? String(row.photo_data) : null,
     createdAt:
       row.created_at instanceof Date
@@ -154,6 +165,7 @@ export function normalizeCvInput(body: unknown): CvInput {
   const raw = (body ?? {}) as Partial<CvInput> & {
     full_name?: string;
     template_id?: string;
+    accent_color?: string;
     photo_data?: string | null;
   };
   const fullName = String(raw.fullName ?? raw.full_name ?? "").trim();
@@ -190,6 +202,8 @@ export function normalizeCvInput(body: unknown): CvInput {
       }))
     : [];
 
+  const templateId = resolveTemplateId(raw.templateId ?? raw.template_id);
+
   return {
     fullName,
     email: String(raw.email ?? "").trim(),
@@ -200,7 +214,11 @@ export function normalizeCvInput(body: unknown): CvInput {
     skills,
     experience,
     education,
-    templateId: resolveTemplateId(raw.templateId ?? raw.template_id),
+    templateId,
+    accentColor: resolveAccentColor(
+      raw.accentColor ?? raw.accent_color,
+      defaultAccentForTemplate(templateId),
+    ),
     photoData: normalizePhotoData(
       raw.photoData !== undefined ? raw.photoData : raw.photo_data,
     ),

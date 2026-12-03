@@ -61,6 +61,12 @@ export default async function CvDetailPage({ params }: Props) {
               </p>
               <p className="contact-line">
                 Plantilla: <strong>{template.name}</strong>
+                <span
+                  className="accent-dot"
+                  style={{ background: cv.accentColor }}
+                  title={`Acento ${cv.accentColor}`}
+                  aria-label={`Color de acento ${cv.accentColor}`}
+                />
               </p>
               <p>{cv.summary || "Sin resumen todavía."}</p>
             </div>
