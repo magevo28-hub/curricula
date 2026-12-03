@@ -8,6 +8,8 @@ import {
   StyleSheet,
 } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
+import { resolveAccentColor } from "@/lib/colors";
+import { defaultAccentForTemplate } from "@/lib/templates";
 import {
   activeEducation,
   activeExperience,
@@ -15,79 +17,85 @@ import {
   dateRange,
 } from "@/lib/pdf-shared";
 
-const NAVY = "#1a3a5c";
-const MUTED = "#4b5563";
-
-const s = StyleSheet.create({
-  page: {
-    paddingTop: 36,
-    paddingBottom: 36,
-    paddingHorizontal: 40,
-    fontFamily: "Helvetica",
-    fontSize: 9.5,
-    color: "#1f2937",
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 18,
-    gap: 16,
-  },
-  headerLeft: { flex: 1 },
-  headerRight: { width: 180, alignItems: "flex-end" },
-  photo: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    objectFit: "cover",
-    marginBottom: 8,
-  },
-  name: {
-    fontSize: 22,
-    fontFamily: "Helvetica-Bold",
-    color: NAVY,
-    marginBottom: 4,
-  },
-  headline: { fontSize: 11, color: MUTED, marginBottom: 2 },
-  contact: { fontSize: 8.5, color: MUTED, marginBottom: 3, textAlign: "right" },
-  bar: {
-    backgroundColor: NAVY,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    marginBottom: 10,
-    marginTop: 4,
-  },
-  barText: {
-    color: "#ffffff",
-    fontFamily: "Helvetica-Bold",
-    fontSize: 10,
-    letterSpacing: 0.4,
-  },
-  section: { marginBottom: 12 },
-  body: { lineHeight: 1.45, color: "#374151", fontSize: 9.5 },
-  item: { marginBottom: 10 },
-  itemHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 2,
-  },
-  role: { fontFamily: "Helvetica-Bold", fontSize: 10.5, color: "#111827" },
-  dates: { color: MUTED, fontSize: 8.5 },
-  company: { color: MUTED, fontSize: 9, marginBottom: 3 },
-  eduGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  eduItem: { width: "46%", marginBottom: 8 },
-  skillsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  skillCol: { width: "46%" },
-  skill: { marginBottom: 3, color: "#374151", fontSize: 9 },
-});
-
 export function NavyDocument({ cv }: { cv: CvRecord }) {
+  const accent = resolveAccentColor(
+    cv.accentColor,
+    defaultAccentForTemplate("navy"),
+  );
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
   const mid = Math.ceil(cv.skills.length / 2);
   const skillsLeft = cv.skills.slice(0, mid);
   const skillsRight = cv.skills.slice(mid);
+
+  const s = StyleSheet.create({
+    page: {
+      paddingTop: 36,
+      paddingBottom: 36,
+      paddingHorizontal: 40,
+      fontFamily: "Helvetica",
+      fontSize: 9.5,
+      color: "#1f2937",
+    },
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+      marginBottom: 18,
+      gap: 16,
+    },
+    headerLeft: { flex: 1 },
+    headerRight: { width: 180, alignItems: "flex-end" },
+    photo: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      objectFit: "cover",
+      marginBottom: 8,
+    },
+    name: {
+      fontSize: 22,
+      fontFamily: "Helvetica-Bold",
+      color: accent,
+      marginBottom: 4,
+    },
+    headline: { fontSize: 11, color: "#4b5563", marginBottom: 2 },
+    contact: {
+      fontSize: 8.5,
+      color: "#4b5563",
+      marginBottom: 3,
+      textAlign: "right",
+    },
+    bar: {
+      backgroundColor: accent,
+      paddingVertical: 6,
+      paddingHorizontal: 10,
+      marginBottom: 10,
+      marginTop: 4,
+    },
+    barText: {
+      color: "#ffffff",
+      fontFamily: "Helvetica-Bold",
+      fontSize: 10,
+      letterSpacing: 0.4,
+    },
+    section: { marginBottom: 12 },
+    body: { lineHeight: 1.45, color: "#374151", fontSize: 9.5 },
+    item: { marginBottom: 10 },
+    itemHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginBottom: 2,
+    },
+    role: { fontFamily: "Helvetica-Bold", fontSize: 10.5, color: "#111827" },
+    dates: { color: "#4b5563", fontSize: 8.5 },
+    company: { color: "#4b5563", fontSize: 9, marginBottom: 3 },
+    eduGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+    eduItem: { width: "46%", marginBottom: 8 },
+    skillsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    skillCol: { width: "46%" },
+    skill: { marginBottom: 3, color: "#374151", fontSize: 9 },
+  });
 
   return (
     <Document>

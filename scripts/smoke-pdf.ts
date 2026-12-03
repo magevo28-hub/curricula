@@ -1,9 +1,12 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import { renderCvPdf } from "../src/lib/pdf";
 import type { CvRecord } from "../src/lib/types";
-import { TEMPLATE_IDS } from "../src/lib/templates";
+import {
+  TEMPLATE_IDS,
+  defaultAccentForTemplate,
+} from "../src/lib/templates";
 
-const sample: Omit<CvRecord, "templateId"> = {
+const sample: Omit<CvRecord, "templateId" | "accentColor"> = {
   id: "smoke-test",
   fullName: "Ana Sofía Méndez",
   email: "ana.mendez@example.com",
@@ -50,7 +53,11 @@ async function main() {
   await mkdir(outDir, { recursive: true });
 
   for (const templateId of TEMPLATE_IDS) {
-    const buffer = await renderCvPdf({ ...sample, templateId });
+    const buffer = await renderCvPdf({
+      ...sample,
+      templateId,
+      accentColor: defaultAccentForTemplate(templateId),
+    });
     const path = `${outDir}/cv-${templateId}.pdf`;
     await writeFile(path, buffer);
     const ok = buffer.subarray(0, 4).toString("utf8") === "%PDF";
@@ -59,6 +66,20 @@ async function main() {
     );
     if (!ok) process.exitCode = 1;
   }
+
+  // Accent override smoke on sidebar
+  const tinted = await renderCvPdf({
+    ...sample,
+    templateId: "sidebar",
+    accentColor: "#c08f7e",
+  });
+  const tintPath = `${outDir}/cv-sidebar-rose-accent.pdf`;
+  await writeFile(tintPath, tinted);
+  const tintOk = tinted.subarray(0, 4).toString("utf8") === "%PDF";
+  console.log(
+    `sidebar@#c08f7e: ${tinted.length} bytes → ${tintPath} ${tintOk ? "OK" : "BAD"}`,
+  );
+  if (!tintOk) process.exitCode = 1;
 }
 
 main().catch((error) => {

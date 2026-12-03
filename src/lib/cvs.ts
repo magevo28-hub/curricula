@@ -71,7 +71,8 @@ export async function updateCv(
       experience = $10::jsonb,
       education = $11::jsonb,
       template_id = $12,
-      photo_data = $13,
+      accent_color = $13,
+      photo_data = $14,
       updated_at = now()
     where id = $1 and owner_id = $2
     returning *`,
@@ -88,6 +89,7 @@ export async function updateCv(
       JSON.stringify(input.experience),
       JSON.stringify(input.education),
       input.templateId,
+      input.accentColor,
       input.photoData,
     ],
   );
@@ -114,10 +116,10 @@ async function insertCv(
   const rows = await sql<CvRow>(
     `insert into cvs (
       id, owner_id, full_name, email, phone, location, headline, summary,
-      skills, experience, education, template_id, photo_data
+      skills, experience, education, template_id, accent_color, photo_data
     ) values (
       $1, $2, $3, $4, $5, $6, $7, $8,
-      $9, $10::jsonb, $11::jsonb, $12, $13
+      $9, $10::jsonb, $11::jsonb, $12, $13, $14
     )
     returning *`,
     [
@@ -133,6 +135,7 @@ async function insertCv(
       JSON.stringify(input.experience),
       JSON.stringify(input.education),
       input.templateId || DEFAULT_TEMPLATE_ID,
+      input.accentColor,
       input.photoData,
     ],
   );
@@ -208,6 +211,7 @@ async function seedIfEmpty(ownerId: string): Promise<void> {
         },
       ],
       templateId: "sidebar",
+      accentColor: "#3a6ea5",
       photoData: null,
     },
     {
@@ -239,6 +243,7 @@ async function seedIfEmpty(ownerId: string): Promise<void> {
         },
       ],
       templateId: "navy",
+      accentColor: "#1a3a5c",
       photoData: null,
     },
   ];

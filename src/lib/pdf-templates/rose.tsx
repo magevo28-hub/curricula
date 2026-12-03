@@ -1,0 +1,267 @@
+import React from "react";
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  Image,
+  StyleSheet,
+} from "@react-pdf/renderer";
+import type { CvRecord } from "@/lib/types";
+import { contrastText, lighten, resolveAccentColor } from "@/lib/colors";
+import { defaultAccentForTemplate } from "@/lib/templates";
+import {
+  activeEducation,
+  activeExperience,
+  dateRange,
+} from "@/lib/pdf-shared";
+
+const SIDE = 185;
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+export function RoseDocument({ cv }: { cv: CvRecord }) {
+  const accent = resolveAccentColor(
+    cv.accentColor,
+    defaultAccentForTemplate("rose"),
+  );
+  const tint = lighten(accent, 0.82);
+  const sideText = contrastText(accent);
+  const experience = activeExperience(cv);
+  const education = activeEducation(cv);
+
+  const s = StyleSheet.create({
+    page: {
+      flexDirection: "row",
+      fontFamily: "Helvetica",
+      fontSize: 9.5,
+      color: "#1f2933",
+    },
+    sidebar: {
+      width: SIDE,
+      backgroundColor: accent,
+      color: sideText,
+      paddingTop: 26,
+      paddingBottom: 26,
+      paddingHorizontal: 16,
+      minHeight: "100%",
+    },
+    photoWrap: { alignItems: "center", marginBottom: 18 },
+    photoRing: {
+      width: 104,
+      height: 104,
+      borderRadius: 52,
+      backgroundColor: "#ffffff",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    photo: {
+      width: 92,
+      height: 92,
+      borderRadius: 46,
+      objectFit: "cover",
+    },
+    photoPlaceholder: {
+      width: 92,
+      height: 92,
+      borderRadius: 46,
+      backgroundColor: lighten(accent, 0.25),
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    photoInitials: {
+      color: sideText,
+      fontSize: 20,
+      fontFamily: "Helvetica-Bold",
+    },
+    sideBand: {
+      backgroundColor: tint,
+      paddingVertical: 4,
+      paddingHorizontal: 8,
+      marginBottom: 8,
+      marginTop: 4,
+    },
+    sideBandText: {
+      color: "#1f2933",
+      fontSize: 9,
+      fontFamily: "Helvetica-Bold",
+      letterSpacing: 0.8,
+      textTransform: "uppercase",
+    },
+    sideText: {
+      color: sideText === "#ffffff" ? "#f8fafc" : "#1f2933",
+      lineHeight: 1.45,
+      marginBottom: 4,
+      fontSize: 9,
+      opacity: 0.95,
+    },
+    sideSection: { marginBottom: 14 },
+    main: { flex: 1, backgroundColor: "#ffffff" },
+    headerBand: {
+      backgroundColor: tint,
+      paddingVertical: 22,
+      paddingHorizontal: 24,
+    },
+    name: {
+      fontSize: 22,
+      fontFamily: "Times-Bold",
+      color: "#1a1a1a",
+      marginBottom: 4,
+    },
+    headline: {
+      fontSize: 10,
+      color: accent,
+      letterSpacing: 0.8,
+      textTransform: "uppercase",
+      marginBottom: 8,
+    },
+    summary: { fontSize: 9.5, color: "#374151", lineHeight: 1.45 },
+    body: {
+      paddingHorizontal: 24,
+      paddingTop: 16,
+      paddingBottom: 28,
+    },
+    sectionTitle: {
+      fontSize: 11,
+      fontFamily: "Helvetica-Bold",
+      color: accent,
+      letterSpacing: 1,
+      textTransform: "uppercase",
+      marginBottom: 10,
+    },
+    item: { marginBottom: 10, paddingLeft: 12, position: "relative" },
+    timelineDot: {
+      position: "absolute",
+      left: 0,
+      top: 4,
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: accent,
+    },
+    timelineLine: {
+      position: "absolute",
+      left: 2.5,
+      top: 12,
+      bottom: -4,
+      width: 1,
+      backgroundColor: accent,
+    },
+    role: {
+      fontFamily: "Helvetica-Bold",
+      fontSize: 10.5,
+      color: "#111827",
+      marginBottom: 1,
+    },
+    meta: { color: accent, fontSize: 8.5, marginBottom: 3 },
+    bodyText: { lineHeight: 1.45, color: "#374151", fontSize: 9.5 },
+  });
+
+  return (
+    <Document>
+      <Page size="A4" style={s.page}>
+        <View style={s.sidebar}>
+          <View style={s.photoWrap}>
+            <View style={s.photoRing}>
+              {cv.photoData ? (
+                // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image
+                <Image src={cv.photoData} style={s.photo} />
+              ) : (
+                <View style={s.photoPlaceholder}>
+                  <Text style={s.photoInitials}>{initials(cv.fullName)}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+
+          <View style={s.sideSection}>
+            <View style={s.sideBand}>
+              <Text style={s.sideBandText}>Contacto</Text>
+            </View>
+            {cv.phone ? <Text style={s.sideText}>{cv.phone}</Text> : null}
+            {cv.email ? <Text style={s.sideText}>{cv.email}</Text> : null}
+            {cv.location ? <Text style={s.sideText}>{cv.location}</Text> : null}
+          </View>
+
+          {cv.skills.length > 0 ? (
+            <View style={s.sideSection}>
+              <View style={s.sideBand}>
+                <Text style={s.sideBandText}>Habilidades</Text>
+              </View>
+              {cv.skills.map((skill) => (
+                <Text key={skill} style={s.sideText}>
+                  • {skill}
+                </Text>
+              ))}
+            </View>
+          ) : null}
+
+          {education.length > 0 ? (
+            <View style={s.sideSection}>
+              <View style={s.sideBand}>
+                <Text style={s.sideBandText}>Educación</Text>
+              </View>
+              {education.map((item, i) => (
+                <View key={i} style={{ marginBottom: 8 }}>
+                  <Text style={[s.sideText, { fontFamily: "Helvetica-Bold" }]}>
+                    {item.degree || "Estudios"}
+                    {item.field ? ` · ${item.field}` : ""}
+                  </Text>
+                  {item.school ? (
+                    <Text style={s.sideText}>{item.school}</Text>
+                  ) : null}
+                  <Text style={s.sideText}>
+                    {dateRange(item.startDate, item.endDate)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
+
+        <View style={s.main}>
+          <View style={s.headerBand}>
+            <Text style={s.name}>{cv.fullName}</Text>
+            {cv.headline ? (
+              <Text style={s.headline}>{cv.headline}</Text>
+            ) : null}
+            {cv.summary ? <Text style={s.summary}>{cv.summary}</Text> : null}
+          </View>
+
+          <View style={s.body}>
+            {experience.length > 0 ? (
+              <View>
+                <Text style={s.sectionTitle}>Experiencia laboral</Text>
+                {experience.map((item, index) => (
+                  <View key={index} style={s.item} wrap={false}>
+                    {index < experience.length - 1 ? (
+                      <View style={s.timelineLine} />
+                    ) : null}
+                    <View style={s.timelineDot} />
+                    <Text style={s.meta}>
+                      {dateRange(item.startDate, item.endDate)}
+                    </Text>
+                    <Text style={s.role}>
+                      {item.role || "Rol"}
+                      {item.company ? ` · ${item.company}` : ""}
+                    </Text>
+                    {item.description ? (
+                      <Text style={s.bodyText}>{item.description}</Text>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+}

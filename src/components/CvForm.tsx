@@ -3,7 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { PhotoEditor } from "@/components/PhotoEditor";
-import { TEMPLATES, type TemplateId } from "@/lib/templates";
+import { TemplateThumbnail } from "@/components/TemplateThumbnail";
+import { ACCENT_PALETTE, resolveAccentColor } from "@/lib/colors";
+import {
+  TEMPLATES,
+  defaultAccentForTemplate,
+  type TemplateId,
+} from "@/lib/templates";
 import {
   emptyCv,
   emptyEducation,
@@ -39,6 +45,7 @@ export function CvForm({ initial }: Props) {
               ? initial.education
               : [emptyEducation()],
           templateId: initial.templateId,
+          accentColor: initial.accentColor,
           photoData: initial.photoData,
         }
       : emptyCv(),
@@ -49,6 +56,19 @@ export function CvForm({ initial }: Props) {
 
   function updateField<K extends keyof CvInput>(key: K, value: CvInput[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  function selectTemplate(id: TemplateId) {
+    setForm((prev) => {
+      const suggested = defaultAccentForTemplate(id);
+      const stillDefault =
+        prev.accentColor === defaultAccentForTemplate(prev.templateId);
+      return {
+        ...prev,
+        templateId: id,
+        accentColor: stillDefault ? suggested : prev.accentColor,
+      };
+    });
   }
 
   function updateExperience(index: number, patch: Partial<ExperienceItem>) {
@@ -75,6 +95,10 @@ export function CvForm({ initial }: Props) {
     setError(null);
     const payload: CvInput = {
       ...form,
+      accentColor: resolveAccentColor(
+        form.accentColor,
+        defaultAccentForTemplate(form.templateId),
+      ),
       skills: skillsText
         .split(",")
         .map((s) => s.trim())
@@ -102,16 +126,22 @@ export function CvForm({ initial }: Props) {
     }
   }
 
+  const accent = resolveAccentColor(
+    form.accentColor,
+    defaultAccentForTemplate(form.templateId),
+  );
+
   return (
     <form className="cv-form" onSubmit={onSubmit}>
       <section className="form-panel">
         <h2>Plantilla PDF</h2>
         <p className="section-hint">
-          Elige el diseño del PDF. Se guarda con el currículum.
+          Elige el diseño del PDF. La miniatura muestra la estructura real.
         </p>
         <div className="template-grid" role="radiogroup" aria-label="Plantilla">
           {TEMPLATES.map((template) => {
             const selected = form.templateId === template.id;
+            const previewAccent = selected ? accent : template.defaultAccent;
             return (
               <button
                 key={template.id}
@@ -119,14 +149,12 @@ export function CvForm({ initial }: Props) {
                 role="radio"
                 aria-checked={selected}
                 className={`template-card${selected ? " is-selected" : ""}`}
-                onClick={() =>
-                  updateField("templateId", template.id as TemplateId)
-                }
+                onClick={() => selectTemplate(template.id as TemplateId)}
               >
-                <span
-                  className="template-swatch"
-                  style={{ background: template.accent }}
-                  aria-hidden
+                <TemplateThumbnail
+                  layout={template.layout}
+                  accent={previewAccent}
+                  selected={selected}
                 />
                 <span className="template-card-body">
                   <strong>{template.name}</strong>
@@ -135,6 +163,41 @@ export function CvForm({ initial }: Props) {
               </button>
             );
           })}
+        </div>
+      </section>
+
+      <section className="form-panel">
+        <h2>Color de acento</h2>
+        <p className="section-hint">
+          Se aplica a barras, laterales y títulos del PDF. Se guarda con el
+          currículum.
+        </p>
+        <div className="accent-picker" role="group" aria-label="Color de acento">
+          {ACCENT_PALETTE.map((swatch) => {
+            const selected = accent === swatch.hex;
+            return (
+              <button
+                key={swatch.id}
+                type="button"
+                className={`accent-swatch${selected ? " is-selected" : ""}`}
+                style={{ background: swatch.hex }}
+                aria-label={swatch.label}
+                aria-pressed={selected}
+                title={swatch.label}
+                onClick={() => updateField("accentColor", swatch.hex)}
+              />
+            );
+          })}
+          <label className="accent-custom">
+            <span className="sr-only">Color personalizado</span>
+            <input
+              type="color"
+              value={accent}
+              onChange={(e) => updateField("accentColor", e.target.value)}
+              aria-label="Color personalizado"
+            />
+            <span>Personalizado</span>
+          </label>
         </div>
       </section>
 

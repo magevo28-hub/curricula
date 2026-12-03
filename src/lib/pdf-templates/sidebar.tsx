@@ -8,144 +8,15 @@ import {
   StyleSheet,
 } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
+import { darken, lighten, resolveAccentColor } from "@/lib/colors";
+import { defaultAccentForTemplate } from "@/lib/templates";
 import {
   activeEducation,
   activeExperience,
   dateRange,
 } from "@/lib/pdf-shared";
 
-const BLUE = "#3a6ea5";
-const NAVY = "#1e3a5f";
 const SIDE = 190;
-
-const s = StyleSheet.create({
-  page: {
-    flexDirection: "row",
-    fontFamily: "Helvetica",
-    fontSize: 9.5,
-    color: "#1f2933",
-  },
-  sidebar: {
-    width: SIDE,
-    backgroundColor: BLUE,
-    color: "#ffffff",
-    paddingTop: 28,
-    paddingBottom: 28,
-    paddingHorizontal: 18,
-    minHeight: "100%",
-  },
-  photoWrap: {
-    alignItems: "center",
-    marginBottom: 18,
-  },
-  photo: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    borderWidth: 3,
-    borderColor: "#ffffff",
-    objectFit: "cover",
-  },
-  photoPlaceholder: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    borderWidth: 3,
-    borderColor: "#ffffff",
-    backgroundColor: NAVY,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  photoInitials: {
-    color: "#ffffff",
-    fontSize: 22,
-    fontFamily: "Helvetica-Bold",
-  },
-  sideSection: { marginBottom: 16 },
-  sideTitle: {
-    fontSize: 10,
-    fontFamily: "Helvetica-Bold",
-    letterSpacing: 1.1,
-    textTransform: "uppercase",
-    marginBottom: 6,
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.45)",
-  },
-  sideText: {
-    color: "#f3f7fb",
-    lineHeight: 1.45,
-    marginBottom: 4,
-    fontSize: 9,
-  },
-  main: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-  },
-  header: {
-    backgroundColor: NAVY,
-    paddingVertical: 22,
-    paddingHorizontal: 24,
-  },
-  name: {
-    color: "#ffffff",
-    fontSize: 20,
-    fontFamily: "Helvetica-Bold",
-    letterSpacing: 0.8,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  headline: {
-    color: "#d7e4f2",
-    fontSize: 10,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-  },
-  body: {
-    paddingHorizontal: 24,
-    paddingTop: 18,
-    paddingBottom: 28,
-  },
-  section: { marginBottom: 14 },
-  sectionTitle: {
-    fontSize: 11,
-    fontFamily: "Helvetica-Bold",
-    color: NAVY,
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    marginBottom: 8,
-    paddingBottom: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: "#c5d4e4",
-  },
-  bodyText: { lineHeight: 1.45, color: "#334155", fontSize: 9.5 },
-  item: { marginBottom: 10, paddingLeft: 12, position: "relative" },
-  timelineDot: {
-    position: "absolute",
-    left: 0,
-    top: 3,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: NAVY,
-  },
-  timelineLine: {
-    position: "absolute",
-    left: 2.5,
-    top: 10,
-    bottom: -6,
-    width: 1,
-    backgroundColor: "#9db2c9",
-  },
-  role: {
-    fontFamily: "Helvetica-Bold",
-    fontSize: 10.5,
-    color: NAVY,
-    marginBottom: 1,
-  },
-  meta: { color: "#64748b", fontSize: 8.5, marginBottom: 3 },
-  skill: { color: "#f3f7fb", marginBottom: 3, fontSize: 9 },
-});
 
 function initials(name: string): string {
   return name
@@ -157,6 +28,135 @@ function initials(name: string): string {
 }
 
 export function SidebarDocument({ cv }: { cv: CvRecord }) {
+  const accent = resolveAccentColor(
+    cv.accentColor,
+    defaultAccentForTemplate("sidebar"),
+  );
+  const deep = darken(accent, 0.35);
+  const line = lighten(accent, 0.55);
+  const s = StyleSheet.create({
+    page: {
+      flexDirection: "row",
+      fontFamily: "Helvetica",
+      fontSize: 9.5,
+      color: "#1f2933",
+    },
+    sidebar: {
+      width: SIDE,
+      backgroundColor: accent,
+      color: "#ffffff",
+      paddingTop: 28,
+      paddingBottom: 28,
+      paddingHorizontal: 18,
+      minHeight: "100%",
+    },
+    photoWrap: { alignItems: "center", marginBottom: 18 },
+    photo: {
+      width: 96,
+      height: 96,
+      borderRadius: 48,
+      borderWidth: 3,
+      borderColor: "#ffffff",
+      objectFit: "cover",
+    },
+    photoPlaceholder: {
+      width: 96,
+      height: 96,
+      borderRadius: 48,
+      borderWidth: 3,
+      borderColor: "#ffffff",
+      backgroundColor: deep,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    photoInitials: {
+      color: "#ffffff",
+      fontSize: 22,
+      fontFamily: "Helvetica-Bold",
+    },
+    sideSection: { marginBottom: 16 },
+    sideTitle: {
+      fontSize: 10,
+      fontFamily: "Helvetica-Bold",
+      letterSpacing: 1.1,
+      textTransform: "uppercase",
+      marginBottom: 6,
+      paddingBottom: 4,
+      borderBottomWidth: 1,
+      borderBottomColor: "rgba(255,255,255,0.45)",
+    },
+    sideText: {
+      color: "#f3f7fb",
+      lineHeight: 1.45,
+      marginBottom: 4,
+      fontSize: 9,
+    },
+    main: { flex: 1, backgroundColor: "#ffffff" },
+    header: {
+      backgroundColor: deep,
+      paddingVertical: 22,
+      paddingHorizontal: 24,
+    },
+    name: {
+      color: "#ffffff",
+      fontSize: 20,
+      fontFamily: "Helvetica-Bold",
+      letterSpacing: 0.8,
+      textTransform: "uppercase",
+      marginBottom: 4,
+    },
+    headline: {
+      color: lighten(accent, 0.75),
+      fontSize: 10,
+      letterSpacing: 0.6,
+      textTransform: "uppercase",
+    },
+    body: {
+      paddingHorizontal: 24,
+      paddingTop: 18,
+      paddingBottom: 28,
+    },
+    section: { marginBottom: 14 },
+    sectionTitle: {
+      fontSize: 11,
+      fontFamily: "Helvetica-Bold",
+      color: deep,
+      letterSpacing: 1,
+      textTransform: "uppercase",
+      marginBottom: 8,
+      paddingBottom: 4,
+      borderBottomWidth: 1,
+      borderBottomColor: line,
+    },
+    bodyText: { lineHeight: 1.45, color: "#334155", fontSize: 9.5 },
+    item: { marginBottom: 10, paddingLeft: 12, position: "relative" },
+    timelineDot: {
+      position: "absolute",
+      left: 0,
+      top: 3,
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: deep,
+    },
+    timelineLine: {
+      position: "absolute",
+      left: 2.5,
+      top: 10,
+      bottom: -6,
+      width: 1,
+      backgroundColor: line,
+    },
+    role: {
+      fontFamily: "Helvetica-Bold",
+      fontSize: 10.5,
+      color: deep,
+      marginBottom: 1,
+    },
+    meta: { color: "#64748b", fontSize: 8.5, marginBottom: 3 },
+    skill: { color: "#f3f7fb", marginBottom: 3, fontSize: 9 },
+  });
+
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
 
