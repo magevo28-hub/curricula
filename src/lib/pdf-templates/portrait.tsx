@@ -16,6 +16,7 @@ import {
   activeExperience,
   BulletLine,
   dateRange,
+  isDenseCv,
   noHyphen,
   PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
@@ -36,19 +37,22 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
   );
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const dense = isDenseCv(cv);
+  const bodyLh = dense ? 1.3 : 1.45;
+  const photoSize = dense ? 64 : 78;
 
   const s = StyleSheet.create({
     page: {
-      paddingTop: 32,
-      paddingBottom: 36,
-      paddingHorizontal: 40,
+      paddingTop: dense ? 22 : 32,
+      paddingBottom: dense ? 24 : 36,
+      paddingHorizontal: dense ? 32 : 40,
       fontFamily: "Helvetica",
-      fontSize: 9.5,
+      fontSize: dense ? 9 : 9.5,
       color: "#1f2937",
     },
     // Full-width name band — never squeezed beside the photo
     nameBand: {
-      marginBottom: 14,
+      marginBottom: dense ? 8 : 14,
     },
     headline: {
       fontSize: 10,
@@ -66,29 +70,29 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      marginBottom: 22,
+      marginBottom: dense ? 12 : 22,
       gap: 16,
     },
     photoWrap: { alignItems: "center" },
     photo: {
-      width: 78,
-      height: 78,
-      borderRadius: 39,
+      width: photoSize,
+      height: photoSize,
+      borderRadius: photoSize / 2,
       objectFit: "cover",
       borderWidth: 2,
       borderColor: accent,
     },
     photoPlaceholder: {
-      width: 78,
-      height: 78,
-      borderRadius: 39,
+      width: photoSize,
+      height: photoSize,
+      borderRadius: photoSize / 2,
       backgroundColor: accent,
       alignItems: "center",
       justifyContent: "center",
     },
     photoInitials: {
       color: "#ffffff",
-      fontSize: 18,
+      fontSize: dense ? 15 : 18,
       fontFamily: "Helvetica-Bold",
     },
     headerRight: { flex: 1, alignItems: "flex-end" },
@@ -116,7 +120,11 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
       width: 2,
       backgroundColor: accent,
     },
-    section: { marginBottom: 16, paddingLeft: 10, position: "relative" },
+    section: {
+      marginBottom: dense ? 10 : 16,
+      paddingLeft: 10,
+      position: "relative",
+    },
     sectionDot: {
       position: "absolute",
       left: -14,
@@ -131,11 +139,11 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
       fontFamily: "Helvetica-Bold",
       letterSpacing: 1,
       textTransform: "uppercase",
-      marginBottom: 8,
+      marginBottom: dense ? 5 : 8,
       color: "#111111",
     },
-    body: { lineHeight: 1.45, color: "#374151", fontSize: 9.5 },
-    item: { marginBottom: 10 },
+    body: { lineHeight: bodyLh, color: "#374151", fontSize: dense ? 9 : 9.5 },
+    item: { marginBottom: dense ? 7 : 10 },
     role: {
       fontFamily: "Helvetica-Bold",
       fontSize: 10.5,
@@ -219,7 +227,9 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
           {experience.length > 0 ? (
             <View style={s.section}>
               <View style={s.sectionDot} />
-              <Text style={s.sectionTitle}>Experiencia laboral</Text>
+              <Text style={s.sectionTitle} minPresenceAhead={56}>
+                Experiencia laboral
+              </Text>
               {experience.map((item, index) => (
                 <View key={index} style={s.item} wrap={false}>
                   <Text style={s.role}>{item.role || "Rol"}</Text>
@@ -237,11 +247,13 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
           ) : null}
 
           {education.length > 0 ? (
-            <View style={s.section}>
+            <View style={s.section} wrap={false}>
               <View style={s.sectionDot} />
-              <Text style={s.sectionTitle}>Educación</Text>
+              <Text style={s.sectionTitle} minPresenceAhead={48}>
+                Educación
+              </Text>
               {education.map((item, index) => (
-                <View key={index} style={s.item}>
+                <View key={index} style={s.item} wrap={false}>
                   <Text style={s.role}>
                     {item.degree || "Estudios"}
                     {item.field ? ` · ${item.field}` : ""}

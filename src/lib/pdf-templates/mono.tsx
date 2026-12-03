@@ -127,10 +127,12 @@ export function MonoDocument({ cv }: { cv: CvRecord }) {
         <View style={s.columns}>
           <View style={s.left}>
             {education.length > 0 ? (
-              <View style={s.block}>
-                <Text style={s.sectionTitle}>Educación</Text>
+              <View style={s.block} wrap={false}>
+                <Text style={s.sectionTitle} minPresenceAhead={48}>
+                  Educación
+                </Text>
                 {education.map((item, i) => (
-                  <View key={i} style={s.item}>
+                  <View key={i} style={s.item} wrap={false}>
                     <Text style={s.itemTitle}>
                       {item.degree || "Estudios"}
                       {item.field ? ` · ${item.field}` : ""}

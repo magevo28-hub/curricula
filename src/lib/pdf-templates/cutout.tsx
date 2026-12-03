@@ -6,16 +6,16 @@ import {
   View,
   Image,
   StyleSheet,
-  } from "@react-pdf/renderer";
+} from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
-import { lighten,
-  resolveAccentColor } from "@/lib/colors";
+import { lighten, resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
   CvName,
   activeEducation,
   activeExperience,
   dateRange,
+  isDenseCv,
   noHyphen,
   PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
@@ -52,11 +52,20 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
   const barTrack = lighten(accent, 0.72);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const dense = isDenseCv(cv);
+  // Tighter rhythm when the CV would otherwise orphan a date line on page 2.
+  const sideGap = dense ? 10 : 16;
+  const skillGap = dense ? 5 : 8;
+  const itemGap = dense ? 8 : 12;
+  const mainPadY = dense ? 12 : 18;
+  const sidePadY = dense ? 12 : 18;
+  const bodyLh = dense ? 1.32 : 1.45;
+  const fontBody = dense ? 9 : 9.5;
 
   const s = StyleSheet.create({
     page: {
       fontFamily: "Helvetica",
-      fontSize: 9.5,
+      fontSize: fontBody,
       color: "#1a1a1a",
       backgroundColor: "#ffffff",
     },
@@ -129,21 +138,21 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
     sidebar: {
       width: SIDE,
       backgroundColor: sideBg,
-      paddingTop: 18,
-      paddingBottom: 24,
+      paddingTop: sidePadY,
+      paddingBottom: dense ? 16 : 24,
       paddingHorizontal: SIDE_PAD,
       minHeight: "100%",
     },
-    sideSection: { marginBottom: 16 },
+    sideSection: { marginBottom: sideGap },
     sideTitle: {
       fontSize: 10,
       fontFamily: "Helvetica-Bold",
       letterSpacing: 0.9,
       textTransform: "uppercase",
       color: "#111111",
-      marginBottom: 8,
+      marginBottom: dense ? 6 : 8,
     },
-    skillRow: { marginBottom: 8 },
+    skillRow: { marginBottom: skillGap },
     skillLabel: {
       fontSize: 8.5,
       color: "#1f2937",
@@ -151,16 +160,16 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
     },
     skillTrack: {
       width: SKILL_TRACK_W,
-      height: 6,
+      height: dense ? 5 : 6,
       backgroundColor: barTrack,
       borderRadius: 1,
     },
     skillFill: {
-      height: 6,
+      height: dense ? 5 : 6,
       backgroundColor: accent,
       borderRadius: 1,
     },
-    sideItem: { marginBottom: 8 },
+    sideItem: { marginBottom: dense ? 6 : 8 },
     sideBold: {
       fontSize: 9,
       fontFamily: "Helvetica-Bold",
@@ -174,23 +183,23 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
     },
     main: {
       flex: 1,
-      paddingTop: 18,
-      paddingBottom: 28,
+      paddingTop: mainPadY,
+      paddingBottom: dense ? 18 : 28,
       paddingHorizontal: 22,
     },
-    section: { marginBottom: 16 },
+    section: { marginBottom: dense ? 10 : 16 },
     sectionTitle: {
       fontSize: 11,
       fontFamily: "Helvetica-Bold",
       letterSpacing: 1,
       textTransform: "uppercase",
       color: "#111111",
-      marginBottom: 10,
+      marginBottom: dense ? 7 : 10,
     },
-    item: { marginBottom: 12 },
+    item: { marginBottom: itemGap },
     role: {
       fontFamily: "Helvetica-Bold",
-      fontSize: 10.5,
+      fontSize: dense ? 10 : 10.5,
       color: accent,
       marginBottom: 2,
     },
@@ -201,22 +210,22 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
       marginBottom: 3,
     },
     bodyText: {
-      fontSize: 9.5,
-      lineHeight: 1.45,
+      fontSize: fontBody,
+      lineHeight: bodyLh,
       color: "#374151",
     },
     summary: {
-      fontSize: 9.5,
-      lineHeight: 1.45,
+      fontSize: fontBody,
+      lineHeight: bodyLh,
       color: "#374151",
-      marginBottom: 14,
+      marginBottom: dense ? 10 : 14,
     },
   });
 
   return (
     <Document>
       <Page size={PDF_PAGE_SIZE} style={s.page}>
-        <View style={s.header}>
+        <View style={s.header} wrap={false}>
           <View style={s.photoCol}>
             {cv.photoData ? (
               // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image
@@ -229,11 +238,7 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
           </View>
 
           <View style={s.headerText}>
-            <CvName
-              fullName={cv.fullName}
-              style={s.name}
-              baseSize={22}
-            />
+            <CvName fullName={cv.fullName} style={s.name} baseSize={22} />
             {cv.headline ? (
               <Text style={s.headline} hyphenationCallback={noHyphen}>
                 {cv.headline}
@@ -263,9 +268,11 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
           <View style={s.sidebar}>
             {cv.skills.length > 0 ? (
               <View style={s.sideSection}>
-                <Text style={s.sideTitle}>Habilidades</Text>
+                <Text style={s.sideTitle} minPresenceAhead={40}>
+                  Habilidades
+                </Text>
                 {cv.skills.map((skill, index) => (
-                  <View key={skill} style={s.skillRow}>
+                  <View key={skill} style={s.skillRow} wrap={false}>
                     <Text style={s.skillLabel}>{skill}</Text>
                     <View style={s.skillTrack}>
                       <View
@@ -285,10 +292,12 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
             ) : null}
 
             {education.length > 0 ? (
-              <View style={s.sideSection}>
-                <Text style={s.sideTitle}>Formación</Text>
+              <View style={s.sideSection} wrap={false}>
+                <Text style={s.sideTitle} minPresenceAhead={48}>
+                  Formación
+                </Text>
                 {education.map((item, index) => (
-                  <View key={index} style={s.sideItem}>
+                  <View key={index} style={s.sideItem} wrap={false}>
                     <Text style={s.sideBold}>
                       {item.degree || "Estudios"}
                       {item.field ? ` · ${item.field}` : ""}
@@ -310,7 +319,9 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
 
             {experience.length > 0 ? (
               <View style={s.section}>
-                <Text style={s.sectionTitle}>Experiencias laborales</Text>
+                <Text style={s.sectionTitle} minPresenceAhead={56}>
+                  Experiencias laborales
+                </Text>
                 {experience.map((item, index) => (
                   <View key={index} style={s.item} wrap={false}>
                     <Text style={s.role}>{item.role || "Rol"}</Text>
@@ -326,25 +337,6 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
                     {item.description ? (
                       <Text style={s.bodyText}>{item.description}</Text>
                     ) : null}
-                  </View>
-                ))}
-              </View>
-            ) : null}
-
-            {education.length > 0 ? (
-              <View style={s.section}>
-                <Text style={s.sectionTitle}>Formación académica</Text>
-                {education.map((item, index) => (
-                  <View key={index} style={s.item}>
-                    <Text style={s.role}>
-                      {item.degree || "Estudios"}
-                      {item.field ? ` · ${item.field}` : ""}
-                    </Text>
-                    <Text style={s.meta}>
-                      {[item.school, dateRange(item.startDate, item.endDate)]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </Text>
                   </View>
                 ))}
               </View>

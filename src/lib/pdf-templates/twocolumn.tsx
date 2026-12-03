@@ -16,6 +16,7 @@ import {
   activeExperience,
   BulletLine,
   dateRange,
+  isDenseCv,
   nameLines,
   noHyphen,
   PDF_PAGE_SIZE,
@@ -31,35 +32,42 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
   const lines = nameLines(cv.fullName);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const dense = isDenseCv(cv);
+  const itemGap = dense ? 6 : 12;
+  const mainPad = dense ? 18 : 32;
+  const bodyLh = dense ? 1.28 : 1.45;
+  const skillMid = Math.ceil(cv.skills.length / 2);
+  const skillsLeft = cv.skills.slice(0, skillMid);
+  const skillsRight = cv.skills.slice(skillMid);
 
   const s = StyleSheet.create({
     page: {
       flexDirection: "row",
       fontFamily: "Helvetica",
-      fontSize: 9.5,
+      fontSize: dense ? 9 : 9.5,
       color: "#1a1a1a",
     },
     sidebar: {
       width: SIDE,
       backgroundColor: accent,
       color: "#ffffff",
-      paddingTop: 28,
-      paddingBottom: 28,
+      paddingTop: dense ? 20 : 28,
+      paddingBottom: dense ? 18 : 28,
       paddingHorizontal: 18,
       minHeight: "100%",
     },
-    photoWrap: { alignItems: "center", marginBottom: 20 },
+    photoWrap: { alignItems: "center", marginBottom: dense ? 8 : 20 },
     photo: {
-      width: 100,
-      height: 100,
-      borderRadius: 50,
+      width: dense ? 72 : 100,
+      height: dense ? 72 : 100,
+      borderRadius: dense ? 36 : 50,
       borderWidth: 2,
       borderColor: "#ffffff",
       objectFit: "cover",
     },
     sideSection: {
-      marginBottom: 16,
-      paddingTop: 10,
+      marginBottom: dense ? 10 : 16,
+      paddingTop: dense ? 6 : 10,
       borderTopWidth: 1,
       borderTopColor: "rgba(255,255,255,0.25)",
     },
@@ -68,47 +76,49 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
       fontFamily: "Helvetica-Bold",
       letterSpacing: 1,
       textTransform: "uppercase",
-      marginBottom: 8,
+      marginBottom: dense ? 5 : 8,
     },
     sideText: {
       color: "#e8eaeb",
-      lineHeight: 1.45,
+      lineHeight: bodyLh,
       fontSize: 9,
-      marginBottom: 4,
+      marginBottom: dense ? 2 : 4,
     },
     main: {
       flex: 1,
-      paddingTop: 32,
-      paddingBottom: 28,
-      paddingHorizontal: 26,
+      paddingTop: mainPad,
+      paddingBottom: dense ? 18 : 28,
+      paddingHorizontal: dense ? 20 : 26,
       backgroundColor: "#ffffff",
     },
     firstName: { fontSize: 16, color: "#6b7280", marginBottom: 2 },
     lastName: {
       fontFamily: "Helvetica-Bold",
       color: "#111827",
-      marginBottom: 12,
+      marginBottom: dense ? 8 : 12,
     },
-    contactRow: { marginBottom: 4, color: "#374151", fontSize: 9 },
+    contactRow: { marginBottom: dense ? 2 : 4, color: "#374151", fontSize: 9 },
     divider: {
       borderBottomWidth: 1,
       borderBottomColor: "#d1d5db",
-      marginVertical: 14,
+      marginVertical: dense ? 8 : 14,
     },
     sectionTitle: {
       fontSize: 11,
       fontFamily: "Helvetica-Bold",
       letterSpacing: 1,
       textTransform: "uppercase",
-      marginBottom: 10,
+      marginBottom: dense ? 6 : 10,
       color: accent,
     },
-    item: { marginBottom: 12 },
+    item: { marginBottom: itemGap },
     dates: { color: "#6b7280", fontSize: 8.5, marginBottom: 2 },
     company: { fontFamily: "Helvetica-Bold", fontSize: 10.5, marginBottom: 1 },
-    role: { color: "#374151", fontSize: 9.5, marginBottom: 4 },
-    body: { color: "#374151", lineHeight: 1.45, fontSize: 9 },
-    skill: { marginBottom: 3, color: "#374151", fontSize: 9 },
+    role: { color: "#374151", fontSize: 9.5, marginBottom: dense ? 2 : 4 },
+    body: { color: "#374151", lineHeight: bodyLh, fontSize: 9 },
+    skill: { marginBottom: dense ? 2 : 3, color: "#374151", fontSize: 9 },
+    skillsGrid: { flexDirection: "row", gap: 10 },
+    skillCol: { flex: 1 },
   });
 
   return (
@@ -130,10 +140,12 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
           ) : null}
 
           {education.length > 0 ? (
-            <View style={s.sideSection}>
-              <Text style={s.sideTitle}>Formación</Text>
+            <View style={s.sideSection} wrap={false}>
+              <Text style={s.sideTitle} minPresenceAhead={48}>
+                Formación
+              </Text>
               {education.map((item, i) => (
-                <View key={i} style={{ marginBottom: 10 }}>
+                <View key={i} style={{ marginBottom: 10 }} wrap={false}>
                   <Text style={[s.sideText, { color: "#cbd5e1" }]}>
                     {dateRange(item.startDate, item.endDate) || "—"}
                   </Text>
@@ -195,14 +207,35 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
           ) : null}
 
           {cv.skills.length > 0 ? (
-            <View>
+            <View wrap={false}>
               <View style={s.divider} />
-              <Text style={s.sectionTitle}>Habilidades</Text>
-              {cv.skills.map((skill) => (
-                <Text key={skill} style={s.skill}>
-                  • {skill}
-                </Text>
-              ))}
+              <Text style={s.sectionTitle} minPresenceAhead={40}>
+                Habilidades
+              </Text>
+              {dense && cv.skills.length > 6 ? (
+                <View style={s.skillsGrid}>
+                  <View style={s.skillCol}>
+                    {skillsLeft.map((skill) => (
+                      <Text key={skill} style={s.skill}>
+                        • {skill}
+                      </Text>
+                    ))}
+                  </View>
+                  <View style={s.skillCol}>
+                    {skillsRight.map((skill) => (
+                      <Text key={skill} style={s.skill}>
+                        • {skill}
+                      </Text>
+                    ))}
+                  </View>
+                </View>
+              ) : (
+                cv.skills.map((skill) => (
+                  <Text key={skill} style={s.skill}>
+                    • {skill}
+                  </Text>
+                ))
+              )}
             </View>
           ) : null}
         </View>

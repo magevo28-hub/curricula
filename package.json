@@ -7,7 +7,9 @@
     "build": "next build && node scripts/migrate.mjs",
     "start": "next start",
     "lint": "eslint",
-    "migrate": "node scripts/migrate.mjs"
+    "migrate": "node scripts/migrate.mjs",
+    "smoke:pdf": "tsx scripts/smoke-pdf.ts",
+    "smoke:pagination": "tsx scripts/smoke-pagination.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
@@ -27,7 +29,9 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "pdfjs-dist": "^4.10.38",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }
