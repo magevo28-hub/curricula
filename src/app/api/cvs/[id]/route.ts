@@ -54,7 +54,12 @@ export async function PUT(request: Request, { params }: Params) {
       error instanceof Error
         ? error.message
         : "No se pudo actualizar el currículum";
-    const status = message.includes("obligatorio") ? 400 : 500;
+    const status =
+      message.includes("obligatorio") ||
+      message.includes("foto") ||
+      message.includes("Foto")
+        ? 400
+        : 500;
     if (status === 500) console.error("PUT /api/cvs/[id]", error);
     return jsonPrivate({ error: message }, { status });
   }

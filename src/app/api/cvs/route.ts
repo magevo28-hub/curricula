@@ -44,7 +44,12 @@ export async function POST(request: Request) {
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "No se pudo crear el currículum";
-    const status = message.includes("obligatorio") ? 400 : 500;
+    const status =
+      message.includes("obligatorio") ||
+      message.includes("foto") ||
+      message.includes("Foto")
+        ? 400
+        : 500;
     if (status === 500) console.error("POST /api/cvs", error);
     return jsonPrivate({ error: message }, { status });
   }

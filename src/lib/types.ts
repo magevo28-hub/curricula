@@ -1,3 +1,11 @@
+import {
+  DEFAULT_TEMPLATE_ID,
+  resolveTemplateId,
+  type TemplateId,
+} from "@/lib/templates";
+
+export type { TemplateId };
+
 export type ExperienceItem = {
   company: string;
   role: string;
@@ -24,6 +32,9 @@ export type CvInput = {
   skills: string[];
   experience: ExperienceItem[];
   education: EducationItem[];
+  templateId: TemplateId;
+  /** JPEG/PNG data URL, or null/empty when cleared */
+  photoData: string | null;
 };
 
 export type CvRecord = CvInput & {
@@ -43,9 +54,14 @@ export type CvRow = {
   skills: string[] | null;
   experience: ExperienceItem[] | string | null;
   education: EducationItem[] | string | null;
+  template_id?: string | null;
+  photo_data?: string | null;
   created_at: Date | string;
   updated_at: Date | string;
 };
+
+/** Max characters for a stored photo data URL (~450KB JPEG). */
+export const MAX_PHOTO_DATA_LENGTH = 650_000;
 
 export function emptyExperience(): ExperienceItem {
   return {
@@ -78,6 +94,8 @@ export function emptyCv(): CvInput {
     skills: [],
     experience: [emptyExperience()],
     education: [emptyEducation()],
+    templateId: DEFAULT_TEMPLATE_ID,
+    photoData: null,
   };
 }
 
@@ -94,6 +112,19 @@ function parseJsonArray<T>(value: T[] | string | null | undefined): T[] {
   return [];
 }
 
+function normalizePhotoData(value: unknown): string | null {
+  if (value == null || value === "") return null;
+  const raw = String(value).trim();
+  if (!raw) return null;
+  if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(raw)) {
+    throw new Error("La foto debe ser una imagen JPEG, PNG o WebP");
+  }
+  if (raw.length > MAX_PHOTO_DATA_LENGTH) {
+    throw new Error("La foto es demasiado grande; recórtala o reduce la calidad");
+  }
+  return raw;
+}
+
 export function rowToCv(row: CvRow): CvRecord {
   return {
     id: row.id,
@@ -106,6 +137,8 @@ export function rowToCv(row: CvRow): CvRecord {
     skills: Array.isArray(row.skills) ? row.skills : [],
     experience: parseJsonArray<ExperienceItem>(row.experience),
     education: parseJsonArray<EducationItem>(row.education),
+    templateId: resolveTemplateId(row.template_id),
+    photoData: row.photo_data ? String(row.photo_data) : null,
     createdAt:
       row.created_at instanceof Date
         ? row.created_at.toISOString()
@@ -118,7 +151,11 @@ export function rowToCv(row: CvRow): CvRecord {
 }
 
 export function normalizeCvInput(body: unknown): CvInput {
-  const raw = (body ?? {}) as Partial<CvInput> & { full_name?: string };
+  const raw = (body ?? {}) as Partial<CvInput> & {
+    full_name?: string;
+    template_id?: string;
+    photo_data?: string | null;
+  };
   const fullName = String(raw.fullName ?? raw.full_name ?? "").trim();
   if (!fullName) {
     throw new Error("El nombre es obligatorio");
@@ -163,5 +200,9 @@ export function normalizeCvInput(body: unknown): CvInput {
     skills,
     experience,
     education,
+    templateId: resolveTemplateId(raw.templateId ?? raw.template_id),
+    photoData: normalizePhotoData(
+      raw.photoData !== undefined ? raw.photoData : raw.photo_data,
+    ),
   };
 }

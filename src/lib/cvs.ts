@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "@/lib/db";
+import { DEFAULT_TEMPLATE_ID } from "@/lib/templates";
 import {
   type CvInput,
   type CvRecord,
@@ -69,6 +70,8 @@ export async function updateCv(
       skills = $9,
       experience = $10::jsonb,
       education = $11::jsonb,
+      template_id = $12,
+      photo_data = $13,
       updated_at = now()
     where id = $1 and owner_id = $2
     returning *`,
@@ -84,6 +87,8 @@ export async function updateCv(
       input.skills,
       JSON.stringify(input.experience),
       JSON.stringify(input.education),
+      input.templateId,
+      input.photoData,
     ],
   );
   return rows[0] ? rowToCv(rows[0]) : null;
@@ -109,10 +114,10 @@ async function insertCv(
   const rows = await sql<CvRow>(
     `insert into cvs (
       id, owner_id, full_name, email, phone, location, headline, summary,
-      skills, experience, education
+      skills, experience, education, template_id, photo_data
     ) values (
       $1, $2, $3, $4, $5, $6, $7, $8,
-      $9, $10::jsonb, $11::jsonb
+      $9, $10::jsonb, $11::jsonb, $12, $13
     )
     returning *`,
     [
@@ -127,6 +132,8 @@ async function insertCv(
       input.skills,
       JSON.stringify(input.experience),
       JSON.stringify(input.education),
+      input.templateId || DEFAULT_TEMPLATE_ID,
+      input.photoData,
     ],
   );
   return rowToCv(rows[0]);
@@ -200,6 +207,8 @@ async function seedIfEmpty(ownerId: string): Promise<void> {
           endDate: "2018",
         },
       ],
+      templateId: "sidebar",
+      photoData: null,
     },
     {
       fullName: "Luis Herrera Campos",
@@ -229,6 +238,8 @@ async function seedIfEmpty(ownerId: string): Promise<void> {
           endDate: "2020",
         },
       ],
+      templateId: "navy",
+      photoData: null,
     },
   ];
 

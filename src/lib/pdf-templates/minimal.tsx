@@ -1,0 +1,188 @@
+import React from "react";
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  Image,
+  StyleSheet,
+} from "@react-pdf/renderer";
+import type { CvRecord } from "@/lib/types";
+import {
+  activeEducation,
+  activeExperience,
+  dateRange,
+} from "@/lib/pdf-shared";
+
+const INK = "#222222";
+const MUTED = "#5a5a5a";
+const LINE = "#d8d8d8";
+const HEADER_BG = "#f2f2f2";
+
+const s = StyleSheet.create({
+  page: {
+    fontFamily: "Helvetica",
+    fontSize: 9.5,
+    color: INK,
+    paddingBottom: 28,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: HEADER_BG,
+    paddingVertical: 20,
+    paddingHorizontal: 32,
+    gap: 18,
+  },
+  photo: {
+    width: 72,
+    height: 90,
+    objectFit: "cover",
+  },
+  headerText: { flex: 1 },
+  name: {
+    fontSize: 22,
+    fontFamily: "Helvetica-Bold",
+    letterSpacing: 1.2,
+    textTransform: "uppercase",
+    marginBottom: 4,
+  },
+  headline: {
+    fontSize: 10,
+    color: MUTED,
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+  },
+  about: {
+    paddingHorizontal: 32,
+    paddingTop: 16,
+    paddingBottom: 8,
+  },
+  sectionTitle: {
+    fontSize: 10,
+    fontFamily: "Helvetica-Bold",
+    letterSpacing: 1.1,
+    textTransform: "uppercase",
+    marginBottom: 6,
+    paddingBottom: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: LINE,
+  },
+  body: { color: MUTED, lineHeight: 1.45, fontSize: 9.5 },
+  columns: {
+    flexDirection: "row",
+    paddingHorizontal: 32,
+    paddingTop: 8,
+    gap: 18,
+  },
+  left: { width: 170 },
+  right: { flex: 1 },
+  vline: {
+    width: 1,
+    backgroundColor: LINE,
+    marginRight: 0,
+  },
+  block: { marginBottom: 14 },
+  item: { marginBottom: 10 },
+  itemTitle: { fontFamily: "Helvetica-Bold", fontSize: 10, marginBottom: 2 },
+  itemMeta: { color: MUTED, fontSize: 8.5, marginBottom: 3 },
+  contactLine: { marginBottom: 5, color: MUTED, fontSize: 9 },
+});
+
+export function MinimalDocument({ cv }: { cv: CvRecord }) {
+  const experience = activeExperience(cv);
+  const education = activeEducation(cv);
+
+  return (
+    <Document>
+      <Page size="A4" style={s.page}>
+        <View style={s.header}>
+          {cv.photoData ? (
+            // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image
+            <Image src={cv.photoData} style={s.photo} />
+          ) : null}
+          <View style={s.headerText}>
+            <Text style={s.name}>{cv.fullName}</Text>
+            {cv.headline ? (
+              <Text style={s.headline}>{cv.headline}</Text>
+            ) : null}
+          </View>
+        </View>
+
+        {cv.summary ? (
+          <View style={s.about}>
+            <Text style={s.sectionTitle}>Acerca de mí</Text>
+            <Text style={s.body}>{cv.summary}</Text>
+          </View>
+        ) : null}
+
+        <View style={s.columns}>
+          <View style={s.left}>
+            <View style={s.block}>
+              <Text style={s.sectionTitle}>Contacto</Text>
+              {cv.email ? (
+                <Text style={s.contactLine}>{cv.email}</Text>
+              ) : null}
+              {cv.phone ? (
+                <Text style={s.contactLine}>{cv.phone}</Text>
+              ) : null}
+              {cv.location ? (
+                <Text style={s.contactLine}>{cv.location}</Text>
+              ) : null}
+            </View>
+
+            {education.length > 0 ? (
+              <View style={s.block}>
+                <Text style={s.sectionTitle}>Educación</Text>
+                {education.map((item, i) => (
+                  <View key={i} style={s.item}>
+                    <Text style={s.itemTitle}>
+                      {item.degree || "Estudios"}
+                      {item.field ? ` · ${item.field}` : ""}
+                    </Text>
+                    {item.school ? (
+                      <Text style={s.itemMeta}>{item.school}</Text>
+                    ) : null}
+                    <Text style={s.itemMeta}>
+                      {dateRange(item.startDate, item.endDate)}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {cv.skills.length > 0 ? (
+              <View style={s.block}>
+                <Text style={s.sectionTitle}>Habilidades</Text>
+                <Text style={s.body}>{cv.skills.join(", ")}</Text>
+              </View>
+            ) : null}
+          </View>
+
+          <View style={s.vline} />
+
+          <View style={s.right}>
+            {experience.length > 0 ? (
+              <View style={s.block}>
+                <Text style={s.sectionTitle}>Experiencia profesional</Text>
+                {experience.map((item, index) => (
+                  <View key={index} style={s.item} wrap={false}>
+                    <Text style={s.itemTitle}>{item.role || "Rol"}</Text>
+                    <Text style={s.itemMeta}>
+                      {[item.company, dateRange(item.startDate, item.endDate)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </Text>
+                    {item.description ? (
+                      <Text style={s.body}>{item.description}</Text>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </Page>
+    </Document>
+  );
+}
