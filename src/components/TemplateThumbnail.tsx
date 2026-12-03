@@ -37,6 +37,7 @@ export function TemplateThumbnail({ layout, accent, selected }: Props) {
       {layout === "rose-tint" ? <RoseTintThumb /> : null}
       {layout === "mono-split" ? <MonoSplitThumb /> : null}
       {layout === "portrait-timeline" ? <PortraitTimelineThumb /> : null}
+      {layout === "cutout-header" ? <CutoutHeaderThumb /> : null}
     </span>
   );
 }
@@ -213,6 +214,33 @@ function PortraitTimelineThumb() {
           <Lines n={3} wide />
           <span className="thumb-section-dot" />
           <Lines n={2} wide />
+        </span>
+      </span>
+    </span>
+  );
+}
+
+function CutoutHeaderThumb() {
+  return (
+    <span className="thumb-page col">
+      <span className="thumb-cutout-header">
+        <span className="thumb-avatar cutout" />
+        <span className="thumb-name-block grow center">
+          <span className="thumb-line name light" />
+          <span className="thumb-line short accent" />
+          <span className="thumb-line short muted light" />
+        </span>
+      </span>
+      <span className="thumb-split pad">
+        <span className="thumb-col narrow pale">
+          <span className="thumb-mini-bar accent" />
+          <span className="thumb-mini-bar accent short" />
+          <span className="thumb-mini-bar accent" />
+          <Lines n={2} />
+        </span>
+        <span className="thumb-col grow">
+          <Lines n={2} wide />
+          <Lines n={3} wide />
         </span>
       </span>
     </span>

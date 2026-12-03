@@ -390,6 +390,15 @@ textarea {
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid rgba(31, 138, 112, 0.35);
+  background:
+    linear-gradient(45deg, #d4d4d8 25%, transparent 25%) 0 0 / 12px 12px,
+    linear-gradient(-45deg, #d4d4d8 25%, transparent 25%) 0 6px / 12px 12px,
+    #f4f4f5;
+}
+
+.detail-photo[src^="data:image/png"] {
+  border-radius: 8px;
+  object-fit: contain;
 }
 
 .item-block {
@@ -877,6 +886,48 @@ textarea {
   margin-bottom: -1px;
 }
 
+.thumb-cutout-header {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 34px;
+  padding: 0 5px 0 4px;
+  background: #2c3640;
+  flex-shrink: 0;
+}
+
+.thumb-avatar.cutout {
+  width: 16px;
+  height: 26px;
+  border-radius: 8px 8px 0 0;
+  background: var(--thumb-accent);
+  align-self: flex-end;
+}
+
+.thumb-name-block.center {
+  align-items: center;
+  padding-bottom: 5px;
+}
+
+.thumb-line.name.light,
+.thumb-line.muted.light {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.thumb-col.pale {
+  background: var(--thumb-pale);
+  padding: 4px;
+  border-radius: 2px;
+}
+
+.thumb-mini-bar.accent {
+  background: var(--thumb-accent);
+}
+
+.thumb-mini-bar.short {
+  width: 70%;
+}
+
 .accent-picker {
   display: flex;
   flex-wrap: wrap;
@@ -941,6 +992,15 @@ textarea {
   place-items: center;
 }
 
+.photo-editor-preview.is-cutout {
+  background:
+    linear-gradient(45deg, #d4d4d8 25%, transparent 25%) 0 0 / 16px 16px,
+    linear-gradient(-45deg, #d4d4d8 25%, transparent 25%) 0 8px / 16px 16px,
+    linear-gradient(45deg, transparent 75%, #d4d4d8 75%) 8px -8px / 16px 16px,
+    linear-gradient(-45deg, transparent 75%, #d4d4d8 75%) -8px 0 / 16px 16px,
+    #f4f4f5;
+}
+
 .photo-canvas {
   width: 280px;
   height: 280px;
@@ -960,9 +1020,19 @@ textarea {
   scale: 0.92;
 }
 
+.photo-saved.cutout {
+  object-fit: contain;
+  border-radius: 0;
+  scale: 1;
+}
+
 .photo-empty {
   color: rgba(255, 255, 255, 0.65);
   font-size: 0.95rem;
+}
+
+.photo-editor-preview.is-cutout .photo-empty {
+  color: #52525b;
 }
 
 .photo-editor-controls {
@@ -975,6 +1045,25 @@ textarea {
   flex-wrap: wrap;
   gap: 0.55rem;
   align-items: center;
+}
+
+.crop-mode-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.crop-mode-toggle .btn.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.photo-status {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  line-height: 1.4;
 }
 
 .photo-sliders {

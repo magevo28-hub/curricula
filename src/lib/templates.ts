@@ -8,6 +8,7 @@ export const TEMPLATE_IDS = [
   "rose",
   "mono",
   "portrait",
+  "cutout",
 ] as const;
 
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
@@ -20,7 +21,8 @@ export type TemplateLayout =
   | "bars"
   | "rose-tint"
   | "mono-split"
-  | "portrait-timeline";
+  | "portrait-timeline"
+  | "cutout-header";
 
 export type TemplateMeta = {
   id: TemplateId;
@@ -88,6 +90,15 @@ export const TEMPLATES: TemplateMeta[] = [
     supportsPhoto: true,
     defaultAccent: "#c08f7e",
     layout: "portrait-timeline",
+  },
+  {
+    id: "cutout",
+    name: "Cutout header",
+    description:
+      "Banda oscura con foto sin fondo; sidebar con barras de skills y experiencia.",
+    supportsPhoto: true,
+    defaultAccent: "#c9a227",
+    layout: "cutout-header",
   },
 ];
 
