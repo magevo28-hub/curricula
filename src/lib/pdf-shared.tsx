@@ -28,6 +28,18 @@ export function activeEducation(cv: CvRecord): EducationItem[] {
   return cv.education.filter((e) => e.school || e.degree);
 }
 
+/**
+ * Dense CVs (many skills / jobs) should use tighter spacing so content
+ * prefers a single Letter page before spilling to page 2.
+ */
+export function isDenseCv(cv: CvRecord): boolean {
+  const jobs = activeExperience(cv).length;
+  const schools = activeEducation(cv).length;
+  const skills = cv.skills.length;
+  const summaryLen = (cv.summary ?? "").length;
+  return skills >= 8 || jobs >= 4 || schools >= 3 || summaryLen >= 280;
+}
+
 export function splitName(fullName: string): { first: string; rest: string } {
   const parts = fullName.trim().split(/\s+/).filter(Boolean);
   if (parts.length <= 1) return { first: fullName.trim(), rest: "" };

@@ -17,6 +17,7 @@ import {
   activeEducation,
   activeExperience,
   dateRange,
+  isDenseCv,
   PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
@@ -40,57 +41,61 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
   const sideText = contrastText(accent);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const dense = isDenseCv(cv);
+  const bodyLh = dense ? 1.3 : 1.45;
+  const ring = dense ? 88 : 104;
+  const photo = dense ? 78 : 92;
 
   const s = StyleSheet.create({
     page: {
       flexDirection: "row",
       fontFamily: "Helvetica",
-      fontSize: 9.5,
+      fontSize: dense ? 9 : 9.5,
       color: "#1f2933",
     },
     sidebar: {
       width: SIDE,
       backgroundColor: accent,
       color: sideText,
-      paddingTop: 26,
-      paddingBottom: 26,
+      paddingTop: dense ? 16 : 26,
+      paddingBottom: dense ? 16 : 26,
       paddingHorizontal: 16,
       minHeight: "100%",
     },
-    photoWrap: { alignItems: "center", marginBottom: 18 },
+    photoWrap: { alignItems: "center", marginBottom: dense ? 12 : 18 },
     photoRing: {
-      width: 104,
-      height: 104,
-      borderRadius: 52,
+      width: ring,
+      height: ring,
+      borderRadius: ring / 2,
       backgroundColor: "#ffffff",
       alignItems: "center",
       justifyContent: "center",
     },
     photo: {
-      width: 92,
-      height: 92,
-      borderRadius: 46,
+      width: photo,
+      height: photo,
+      borderRadius: photo / 2,
       objectFit: "cover",
     },
     photoPlaceholder: {
-      width: 92,
-      height: 92,
-      borderRadius: 46,
+      width: photo,
+      height: photo,
+      borderRadius: photo / 2,
       backgroundColor: lighten(accent, 0.25),
       alignItems: "center",
       justifyContent: "center",
     },
     photoInitials: {
       color: sideText,
-      fontSize: 20,
+      fontSize: dense ? 17 : 20,
       fontFamily: "Helvetica-Bold",
     },
     sideBand: {
       backgroundColor: tint,
       paddingVertical: 4,
       paddingHorizontal: 8,
-      marginBottom: 8,
-      marginTop: 4,
+      marginBottom: dense ? 5 : 8,
+      marginTop: dense ? 2 : 4,
     },
     sideBandText: {
       color: "#1f2933",
@@ -101,16 +106,16 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
     },
     sideText: {
       color: sideText === "#ffffff" ? "#f8fafc" : "#1f2933",
-      lineHeight: 1.45,
-      marginBottom: 4,
+      lineHeight: bodyLh,
+      marginBottom: dense ? 2 : 4,
       fontSize: 9,
       opacity: 0.95,
     },
-    sideSection: { marginBottom: 14 },
+    sideSection: { marginBottom: dense ? 10 : 14 },
     main: { flex: 1, backgroundColor: "#ffffff" },
     headerBand: {
       backgroundColor: tint,
-      paddingVertical: 22,
+      paddingVertical: dense ? 14 : 22,
       paddingHorizontal: 24,
     },
     name: {
@@ -123,13 +128,17 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
       color: accent,
       letterSpacing: 0.8,
       textTransform: "uppercase",
-      marginBottom: 8,
+      marginBottom: dense ? 5 : 8,
     },
-    summary: { fontSize: 9.5, color: "#374151", lineHeight: 1.45 },
+    summary: {
+      fontSize: dense ? 9 : 9.5,
+      color: "#374151",
+      lineHeight: bodyLh,
+    },
     body: {
       paddingHorizontal: 24,
-      paddingTop: 16,
-      paddingBottom: 28,
+      paddingTop: dense ? 10 : 16,
+      paddingBottom: dense ? 18 : 28,
     },
     sectionTitle: {
       fontSize: 11,
@@ -137,9 +146,13 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
       color: accent,
       letterSpacing: 1,
       textTransform: "uppercase",
-      marginBottom: 10,
+      marginBottom: dense ? 6 : 10,
     },
-    item: { marginBottom: 10, paddingLeft: 12, position: "relative" },
+    item: {
+      marginBottom: dense ? 7 : 10,
+      paddingLeft: 12,
+      position: "relative",
+    },
     timelineDot: {
       position: "absolute",
       left: 0,
@@ -164,7 +177,11 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
       marginBottom: 1,
     },
     meta: { color: accent, fontSize: 8.5, marginBottom: 3 },
-    bodyText: { lineHeight: 1.45, color: "#374151", fontSize: 9.5 },
+    bodyText: {
+      lineHeight: bodyLh,
+      color: "#374151",
+      fontSize: dense ? 9 : 9.5,
+    },
   });
 
   return (
@@ -207,12 +224,12 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
           ) : null}
 
           {education.length > 0 ? (
-            <View style={s.sideSection}>
+            <View style={s.sideSection} wrap={false}>
               <View style={s.sideBand}>
                 <Text style={s.sideBandText}>Educación</Text>
               </View>
               {education.map((item, i) => (
-                <View key={i} style={{ marginBottom: 8 }}>
+                <View key={i} style={{ marginBottom: 8 }} wrap={false}>
                   <Text style={[s.sideText, { fontFamily: "Helvetica-Bold" }]}>
                     {item.degree || "Estudios"}
                     {item.field ? ` · ${item.field}` : ""}

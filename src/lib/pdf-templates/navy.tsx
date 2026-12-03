@@ -16,6 +16,7 @@ import {
   activeExperience,
   BulletLine,
   dateRange,
+  isDenseCv,
   PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
@@ -26,34 +27,36 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
   );
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const dense = isDenseCv(cv);
   const mid = Math.ceil(cv.skills.length / 2);
   const skillsLeft = cv.skills.slice(0, mid);
   const skillsRight = cv.skills.slice(mid);
+  const bodyLh = dense ? 1.3 : 1.45;
 
   const s = StyleSheet.create({
     page: {
-      paddingTop: 36,
-      paddingBottom: 36,
-      paddingHorizontal: 40,
+      paddingTop: dense ? 24 : 36,
+      paddingBottom: dense ? 22 : 36,
+      paddingHorizontal: dense ? 32 : 40,
       fontFamily: "Helvetica",
-      fontSize: 9.5,
+      fontSize: dense ? 9 : 9.5,
       color: "#1f2937",
     },
     header: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "flex-start",
-      marginBottom: 18,
+      marginBottom: dense ? 12 : 18,
       gap: 16,
     },
     headerLeft: { flex: 1 },
     headerRight: { width: 180, alignItems: "flex-end" },
     photo: {
-      width: 56,
-      height: 56,
-      borderRadius: 28,
+      width: dense ? 48 : 56,
+      height: dense ? 48 : 56,
+      borderRadius: dense ? 24 : 28,
       objectFit: "cover",
-      marginBottom: 8,
+      marginBottom: dense ? 5 : 8,
     },
     name: {
       fontFamily: "Helvetica-Bold",
@@ -69,10 +72,10 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
     },
     bar: {
       backgroundColor: accent,
-      paddingVertical: 6,
+      paddingVertical: dense ? 4 : 6,
       paddingHorizontal: 10,
-      marginBottom: 10,
-      marginTop: 4,
+      marginBottom: dense ? 6 : 10,
+      marginTop: dense ? 2 : 4,
     },
     barText: {
       color: "#ffffff",
@@ -80,9 +83,9 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
       fontSize: 10,
       letterSpacing: 0.4,
     },
-    section: { marginBottom: 12 },
-    body: { lineHeight: 1.45, color: "#374151", fontSize: 9.5 },
-    item: { marginBottom: 10 },
+    section: { marginBottom: dense ? 8 : 12 },
+    body: { lineHeight: bodyLh, color: "#374151", fontSize: dense ? 9 : 9.5 },
+    item: { marginBottom: dense ? 7 : 10 },
     itemHeader: {
       flexDirection: "row",
       justifyContent: "space-between",
@@ -91,11 +94,11 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
     role: { fontFamily: "Helvetica-Bold", fontSize: 10.5, color: "#111827" },
     dates: { color: "#4b5563", fontSize: 8.5 },
     company: { color: "#4b5563", fontSize: 9, marginBottom: 3 },
-    eduGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-    eduItem: { width: "46%", marginBottom: 8 },
-    skillsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    eduGrid: { flexDirection: "row", flexWrap: "wrap", gap: dense ? 8 : 12 },
+    eduItem: { width: "46%", marginBottom: dense ? 5 : 8 },
+    skillsGrid: { flexDirection: "row", flexWrap: "wrap", gap: dense ? 6 : 8 },
     skillCol: { width: "46%" },
-    skill: { marginBottom: 3, color: "#374151", fontSize: 9 },
+    skill: { marginBottom: dense ? 2 : 3, color: "#374151", fontSize: 9 },
   });
 
   return (
@@ -155,13 +158,13 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
         ) : null}
 
         {education.length > 0 ? (
-          <View style={s.section}>
+          <View style={s.section} wrap={false}>
             <View style={s.bar}>
               <Text style={s.barText}>Educación</Text>
             </View>
             <View style={s.eduGrid}>
               {education.map((item, index) => (
-                <View key={index} style={s.eduItem}>
+                <View key={index} style={s.eduItem} wrap={false}>
                   <Text style={s.role}>
                     {item.degree || "Estudios"}
                     {item.field ? ` · ${item.field}` : ""}
@@ -178,7 +181,7 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
         ) : null}
 
         {cv.skills.length > 0 ? (
-          <View style={s.section}>
+          <View style={s.section} wrap={false}>
             <View style={s.bar}>
               <Text style={s.barText}>Habilidades clave</Text>
             </View>

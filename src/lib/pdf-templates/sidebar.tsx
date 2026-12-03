@@ -17,6 +17,7 @@ import {
   activeEducation,
   activeExperience,
   dateRange,
+  isDenseCv,
   PDF_PAGE_SIZE,
 } from "@/lib/pdf-shared";
 
@@ -38,35 +39,41 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
   );
   const deep = darken(accent, 0.35);
   const line = lighten(accent, 0.55);
+  const experience = activeExperience(cv);
+  const education = activeEducation(cv);
+  const dense = isDenseCv(cv);
+  const bodyLh = dense ? 1.3 : 1.45;
+  const photoSize = dense ? 80 : 96;
+
   const s = StyleSheet.create({
     page: {
       flexDirection: "row",
       fontFamily: "Helvetica",
-      fontSize: 9.5,
+      fontSize: dense ? 9 : 9.5,
       color: "#1f2933",
     },
     sidebar: {
       width: SIDE,
       backgroundColor: accent,
       color: "#ffffff",
-      paddingTop: 28,
-      paddingBottom: 28,
+      paddingTop: dense ? 18 : 28,
+      paddingBottom: dense ? 16 : 28,
       paddingHorizontal: 18,
       minHeight: "100%",
     },
-    photoWrap: { alignItems: "center", marginBottom: 18 },
+    photoWrap: { alignItems: "center", marginBottom: dense ? 12 : 18 },
     photo: {
-      width: 96,
-      height: 96,
-      borderRadius: 48,
+      width: photoSize,
+      height: photoSize,
+      borderRadius: photoSize / 2,
       borderWidth: 3,
       borderColor: "#ffffff",
       objectFit: "cover",
     },
     photoPlaceholder: {
-      width: 96,
-      height: 96,
-      borderRadius: 48,
+      width: photoSize,
+      height: photoSize,
+      borderRadius: photoSize / 2,
       borderWidth: 3,
       borderColor: "#ffffff",
       backgroundColor: deep,
@@ -75,30 +82,30 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
     },
     photoInitials: {
       color: "#ffffff",
-      fontSize: 22,
+      fontSize: dense ? 18 : 22,
       fontFamily: "Helvetica-Bold",
     },
-    sideSection: { marginBottom: 16 },
+    sideSection: { marginBottom: dense ? 10 : 16 },
     sideTitle: {
       fontSize: 10,
       fontFamily: "Helvetica-Bold",
       letterSpacing: 1.1,
       textTransform: "uppercase",
-      marginBottom: 6,
+      marginBottom: dense ? 4 : 6,
       paddingBottom: 4,
       borderBottomWidth: 1,
       borderBottomColor: "rgba(255,255,255,0.45)",
     },
     sideText: {
       color: "#f3f7fb",
-      lineHeight: 1.45,
-      marginBottom: 4,
+      lineHeight: bodyLh,
+      marginBottom: dense ? 2 : 4,
       fontSize: 9,
     },
     main: { flex: 1, backgroundColor: "#ffffff" },
     header: {
       backgroundColor: deep,
-      paddingVertical: 22,
+      paddingVertical: dense ? 14 : 22,
       paddingHorizontal: 24,
     },
     name: {
@@ -115,23 +122,27 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
     },
     body: {
       paddingHorizontal: 24,
-      paddingTop: 18,
-      paddingBottom: 28,
+      paddingTop: dense ? 12 : 18,
+      paddingBottom: dense ? 18 : 28,
     },
-    section: { marginBottom: 14 },
+    section: { marginBottom: dense ? 10 : 14 },
     sectionTitle: {
       fontSize: 11,
       fontFamily: "Helvetica-Bold",
       color: deep,
       letterSpacing: 1,
       textTransform: "uppercase",
-      marginBottom: 8,
+      marginBottom: dense ? 5 : 8,
       paddingBottom: 4,
       borderBottomWidth: 1,
       borderBottomColor: line,
     },
-    bodyText: { lineHeight: 1.45, color: "#334155", fontSize: 9.5 },
-    item: { marginBottom: 10, paddingLeft: 12, position: "relative" },
+    bodyText: {
+      lineHeight: bodyLh,
+      color: "#334155",
+      fontSize: dense ? 9 : 9.5,
+    },
+    item: { marginBottom: dense ? 7 : 10, paddingLeft: 12, position: "relative" },
     timelineDot: {
       position: "absolute",
       left: 0,
@@ -156,11 +167,8 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
       marginBottom: 1,
     },
     meta: { color: "#64748b", fontSize: 8.5, marginBottom: 3 },
-    skill: { color: "#f3f7fb", marginBottom: 3, fontSize: 9 },
+    skill: { color: "#f3f7fb", marginBottom: dense ? 2 : 3, fontSize: 9 },
   });
-
-  const experience = activeExperience(cv);
-  const education = activeEducation(cv);
 
   return (
     <Document>
@@ -196,10 +204,12 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
           ) : null}
 
           {education.length > 0 ? (
-            <View style={s.sideSection}>
-              <Text style={s.sideTitle}>Educación</Text>
+            <View style={s.sideSection} wrap={false}>
+              <Text style={s.sideTitle} minPresenceAhead={48}>
+                Educación
+              </Text>
               {education.map((item, i) => (
-                <View key={i} style={{ marginBottom: 8 }}>
+                <View key={i} style={{ marginBottom: 8 }} wrap={false}>
                   <Text style={[s.sideText, { fontFamily: "Helvetica-Bold" }]}>
                     {item.degree || "Estudios"}
                     {item.field ? ` · ${item.field}` : ""}
