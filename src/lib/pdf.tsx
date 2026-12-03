@@ -1,7 +1,8 @@
 import React from "react";
-import { renderToBuffer } from "@react-pdf/renderer";
+import { Font, renderToBuffer } from "@react-pdf/renderer";
 import type { CvRecord } from "@/lib/types";
 import { resolveTemplateId, type TemplateId } from "@/lib/templates";
+import { noHyphen } from "@/lib/pdf-shared";
 import { SidebarDocument } from "@/lib/pdf-templates/sidebar";
 import { TwoColumnDocument } from "@/lib/pdf-templates/twocolumn";
 import { MinimalDocument } from "@/lib/pdf-templates/minimal";
@@ -9,6 +10,9 @@ import { NavyDocument } from "@/lib/pdf-templates/navy";
 import { RoseDocument } from "@/lib/pdf-templates/rose";
 import { MonoDocument } from "@/lib/pdf-templates/mono";
 import { PortraitDocument } from "@/lib/pdf-templates/portrait";
+
+// Global: never insert mid-word hyphens in any PDF text.
+Font.registerHyphenationCallback(noHyphen);
 
 function CvDocument({ cv }: { cv: CvRecord }) {
   const templateId: TemplateId = resolveTemplateId(cv.templateId);

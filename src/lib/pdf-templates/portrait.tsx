@@ -11,10 +11,12 @@ import type { CvRecord } from "@/lib/types";
 import { resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
+  CvName,
   activeEducation,
   activeExperience,
   BulletLine,
   dateRange,
+  noHyphen,
 } from "@/lib/pdf-shared";
 
 function initials(name: string): string {
@@ -43,13 +45,10 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
       fontSize: 9.5,
       color: "#1f2937",
     },
-    header: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginBottom: 22,
-      gap: 18,
+    // Full-width name band — never squeezed beside the photo
+    nameBand: {
+      marginBottom: 14,
     },
-    headerLeft: { flex: 1 },
     headline: {
       fontSize: 10,
       letterSpacing: 1.2,
@@ -58,10 +57,16 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
       marginBottom: 4,
     },
     name: {
-      fontSize: 24,
       fontFamily: "Helvetica-Bold",
       color: "#111111",
       marginBottom: 2,
+    },
+    metaRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 22,
+      gap: 16,
     },
     photoWrap: { alignItems: "center" },
     photo: {
@@ -85,7 +90,7 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
       fontSize: 18,
       fontFamily: "Helvetica-Bold",
     },
-    headerRight: { width: 150 },
+    headerRight: { flex: 1, alignItems: "flex-end" },
     contact: { fontSize: 8.5, color: "#4b5563", marginBottom: 4 },
     contactDot: {
       width: 6,
@@ -95,7 +100,12 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
       marginRight: 6,
       marginTop: 2,
     },
-    contactRow: { flexDirection: "row", alignItems: "flex-start", marginBottom: 4 },
+    contactRow: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      marginBottom: 4,
+      justifyContent: "flex-end",
+    },
     timeline: { paddingLeft: 14, position: "relative" },
     rail: {
       position: "absolute",
@@ -137,14 +147,16 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
   return (
     <Document>
       <Page size="A4" style={s.page}>
-        <View style={s.header}>
-          <View style={s.headerLeft}>
-            {cv.headline ? (
-              <Text style={s.headline}>{cv.headline}</Text>
-            ) : null}
-            <Text style={s.name}>{cv.fullName}</Text>
-          </View>
+        <View style={s.nameBand}>
+          {cv.headline ? (
+            <Text style={s.headline} hyphenationCallback={noHyphen}>
+              {cv.headline}
+            </Text>
+          ) : null}
+          <CvName fullName={cv.fullName} style={s.name} baseSize={24} />
+        </View>
 
+        <View style={s.metaRow}>
           <View style={s.photoWrap}>
             {cv.photoData ? (
               // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image
@@ -160,19 +172,25 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
             {cv.phone ? (
               <View style={s.contactRow}>
                 <View style={s.contactDot} />
-                <Text style={s.contact}>{cv.phone}</Text>
+                <Text style={s.contact} hyphenationCallback={noHyphen}>
+                  {cv.phone}
+                </Text>
               </View>
             ) : null}
             {cv.email ? (
               <View style={s.contactRow}>
                 <View style={s.contactDot} />
-                <Text style={s.contact}>{cv.email}</Text>
+                <Text style={s.contact} hyphenationCallback={noHyphen}>
+                  {cv.email}
+                </Text>
               </View>
             ) : null}
             {cv.location ? (
               <View style={s.contactRow}>
                 <View style={s.contactDot} />
-                <Text style={s.contact}>{cv.location}</Text>
+                <Text style={s.contact} hyphenationCallback={noHyphen}>
+                  {cv.location}
+                </Text>
               </View>
             ) : null}
           </View>

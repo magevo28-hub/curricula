@@ -192,13 +192,14 @@ function MonoSplitThumb() {
 function PortraitTimelineThumb() {
   return (
     <span className="thumb-page col pad">
+      <span className="thumb-name-block">
+        <span className="thumb-line short accent" />
+        <span className="thumb-line name" />
+        <span className="thumb-line name" />
+      </span>
       <span className="thumb-header-row portrait">
-        <span className="thumb-name-block grow">
-          <span className="thumb-line short accent" />
-          <span className="thumb-line name" />
-        </span>
         <span className="thumb-avatar circle bordered" />
-        <span className="thumb-contact-stack">
+        <span className="thumb-contact-stack grow">
           <span className="thumb-line short muted" />
           <span className="thumb-line short muted" />
         </span>

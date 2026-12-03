@@ -4,6 +4,7 @@ import type { CvRecord } from "@/lib/types";
 import { resolveAccentColor } from "@/lib/colors";
 import { defaultAccentForTemplate } from "@/lib/templates";
 import {
+  CvName,
   activeEducation,
   activeExperience,
   BulletLine,
@@ -37,10 +38,8 @@ export function MonoDocument({ cv }: { cv: CvRecord }) {
     headerLeft: { flex: 1 },
     headerRight: { width: 180, alignItems: "flex-end" },
     name: {
-      fontSize: 22,
       fontFamily: "Helvetica-Bold",
       letterSpacing: 1.4,
-      textTransform: "uppercase",
       marginBottom: 4,
       color: "#111111",
     },
@@ -91,7 +90,12 @@ export function MonoDocument({ cv }: { cv: CvRecord }) {
       <Page size="A4" style={s.page}>
         <View style={s.header}>
           <View style={s.headerLeft}>
-            <Text style={s.name}>{cv.fullName}</Text>
+            <CvName
+              fullName={cv.fullName}
+              style={s.name}
+              baseSize={22}
+              uppercase
+            />
             {cv.headline ? (
               <Text style={s.headline}>{cv.headline}</Text>
             ) : null}
