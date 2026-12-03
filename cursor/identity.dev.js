@@ -1,7 +1,7 @@
-// Cursor app identity: simulated viewer for local development (JS for Turbopack).
+// Cursor app identity: simulated viewer for local Turbopack (plain .js twin of identity.dev.ts).
+// Keep in sync with identity.dev.ts; do not re-export across the pair (that caused a circular typecheck).
 // A published app never reads this file.
 
-/** @type {import('./identity').DevViewer | null} */
 export const DEV_VIEWER = {
   sub: "user:dev",
   email: "dev@example.com",
