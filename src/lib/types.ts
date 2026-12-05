@@ -24,6 +24,15 @@ export type EducationItem = {
   endDate: string;
 };
 
+export type ReferenceItem = {
+  name: string;
+  /** Relación o puesto, p. ej. «Jefe directo» / «Gerente de producto» */
+  relationship: string;
+  company: string;
+  phone: string;
+  email: string;
+};
+
 export type CvInput = {
   fullName: string;
   email: string;
@@ -34,6 +43,9 @@ export type CvInput = {
   skills: string[];
   experience: ExperienceItem[];
   education: EducationItem[];
+  /** When false, references are omitted from the PDF even if stored. */
+  includeReferences: boolean;
+  references: ReferenceItem[];
   templateId: TemplateId;
   /** Hex accent used by PDF templates, e.g. #3a6ea5 */
   accentColor: string;
@@ -58,6 +70,8 @@ export type CvRow = {
   skills: string[] | null;
   experience: ExperienceItem[] | string | null;
   education: EducationItem[] | string | null;
+  include_references?: boolean | null;
+  cv_references?: ReferenceItem[] | string | null;
   template_id?: string | null;
   accent_color?: string | null;
   photo_data?: string | null;
@@ -88,6 +102,16 @@ export function emptyEducation(): EducationItem {
   };
 }
 
+export function emptyReference(): ReferenceItem {
+  return {
+    name: "",
+    relationship: "",
+    company: "",
+    phone: "",
+    email: "",
+  };
+}
+
 export function emptyCv(): CvInput {
   return {
     fullName: "",
@@ -99,6 +123,8 @@ export function emptyCv(): CvInput {
     skills: [],
     experience: [emptyExperience()],
     education: [emptyEducation()],
+    includeReferences: false,
+    references: [emptyReference()],
     templateId: DEFAULT_TEMPLATE_ID,
     accentColor: defaultAccentForTemplate(DEFAULT_TEMPLATE_ID),
     photoData: null,
@@ -144,6 +170,8 @@ export function rowToCv(row: CvRow): CvRecord {
     skills: Array.isArray(row.skills) ? row.skills : [],
     experience: parseJsonArray<ExperienceItem>(row.experience),
     education: parseJsonArray<EducationItem>(row.education),
+    includeReferences: Boolean(row.include_references),
+    references: parseJsonArray<ReferenceItem>(row.cv_references),
     templateId,
     accentColor: resolveAccentColor(
       row.accent_color,
@@ -167,6 +195,8 @@ export function normalizeCvInput(body: unknown): CvInput {
     template_id?: string;
     accent_color?: string;
     photo_data?: string | null;
+    include_references?: boolean;
+    cv_references?: ReferenceItem[];
   };
   const fullName = String(raw.fullName ?? raw.full_name ?? "").trim();
   if (!fullName) {
@@ -202,6 +232,23 @@ export function normalizeCvInput(body: unknown): CvInput {
       }))
     : [];
 
+  const referencesRaw = Array.isArray(raw.references)
+    ? raw.references
+    : Array.isArray(raw.cv_references)
+      ? raw.cv_references
+      : [];
+  const references = referencesRaw.map((item) => ({
+    name: String(item?.name ?? "").trim(),
+    relationship: String(item?.relationship ?? "").trim(),
+    company: String(item?.company ?? "").trim(),
+    phone: String(item?.phone ?? "").trim(),
+    email: String(item?.email ?? "").trim(),
+  }));
+
+  const includeReferences = Boolean(
+    raw.includeReferences ?? raw.include_references,
+  );
+
   const templateId = resolveTemplateId(raw.templateId ?? raw.template_id);
 
   return {
@@ -214,6 +261,8 @@ export function normalizeCvInput(body: unknown): CvInput {
     skills,
     experience,
     education,
+    includeReferences,
+    references,
     templateId,
     accentColor: resolveAccentColor(
       raw.accentColor ?? raw.accent_color,

@@ -14,6 +14,9 @@ import {
   CvName,
   activeEducation,
   activeExperience,
+  activeReferences,
+  referenceContact,
+  referenceMeta,
   BulletLine,
   dateRange,
   isDenseCv,
@@ -37,6 +40,7 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
   );
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const references = activeReferences(cv);
   const dense = isDenseCv(cv);
   const bodyLh = dense ? 1.3 : 1.45;
   const photoSize = dense ? 64 : 78;
@@ -263,6 +267,26 @@ export function PortraitDocument({ cv }: { cv: CvRecord }) {
                       .filter(Boolean)
                       .join(" · ")}
                   </Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {references.length > 0 ? (
+            <View style={s.section} wrap={false}>
+              <View style={s.sectionDot} />
+              <Text style={s.sectionTitle} minPresenceAhead={48}>
+                Referencias
+              </Text>
+              {references.map((item, index) => (
+                <View key={index} style={s.item} wrap={false}>
+                  <Text style={s.role}>{item.name}</Text>
+                  {referenceMeta(item) ? (
+                    <Text style={s.meta}>{referenceMeta(item)}</Text>
+                  ) : null}
+                  {referenceContact(item) ? (
+                    <Text style={s.body}>{referenceContact(item)}</Text>
+                  ) : null}
                 </View>
               ))}
             </View>

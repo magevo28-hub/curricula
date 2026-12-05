@@ -15,8 +15,11 @@ import {
   CvName,
   activeEducation,
   activeExperience,
+  activeReferences,
   dateRange,
   PDF_PAGE_SIZE,
+  referenceContact,
+  referenceMeta,
 } from "@/lib/pdf-shared";
 
 export function MinimalDocument({ cv }: { cv: CvRecord }) {
@@ -28,6 +31,7 @@ export function MinimalDocument({ cv }: { cv: CvRecord }) {
   const line = lighten(accent, 0.7);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const references = activeReferences(cv);
 
   const s = StyleSheet.create({
     page: {
@@ -178,6 +182,25 @@ export function MinimalDocument({ cv }: { cv: CvRecord }) {
                     </Text>
                     {item.description ? (
                       <Text style={s.body}>{item.description}</Text>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {references.length > 0 ? (
+              <View style={s.block} wrap={false}>
+                <Text style={s.sectionTitle} minPresenceAhead={48}>
+                  Referencias
+                </Text>
+                {references.map((item, index) => (
+                  <View key={index} style={s.item} wrap={false}>
+                    <Text style={s.itemTitle}>{item.name}</Text>
+                    {referenceMeta(item) ? (
+                      <Text style={s.itemMeta}>{referenceMeta(item)}</Text>
+                    ) : null}
+                    {referenceContact(item) ? (
+                      <Text style={s.body}>{referenceContact(item)}</Text>
                     ) : null}
                   </View>
                 ))}

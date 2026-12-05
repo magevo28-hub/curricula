@@ -14,6 +14,9 @@ import {
   CvName,
   activeEducation,
   activeExperience,
+  activeReferences,
+  referenceContact,
+  referenceMeta,
   BulletLine,
   dateRange,
   isDenseCv,
@@ -27,6 +30,7 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
   );
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const references = activeReferences(cv);
   const dense = isDenseCv(cv);
   const mid = Math.ceil(cv.skills.length / 2);
   const skillsLeft = cv.skills.slice(0, mid);
@@ -201,6 +205,25 @@ export function NavyDocument({ cv }: { cv: CvRecord }) {
                 ))}
               </View>
             </View>
+          </View>
+        ) : null}
+
+        {references.length > 0 ? (
+          <View style={s.section} wrap={false}>
+            <View style={s.bar}>
+              <Text style={s.barText}>Referencias</Text>
+            </View>
+            {references.map((item, index) => (
+              <View key={index} style={s.item} wrap={false}>
+                <Text style={s.role}>{item.name}</Text>
+                {referenceMeta(item) ? (
+                  <Text style={s.company}>{referenceMeta(item)}</Text>
+                ) : null}
+                {referenceContact(item) ? (
+                  <Text style={s.dates}>{referenceContact(item)}</Text>
+                ) : null}
+              </View>
+            ))}
           </View>
         ) : null}
       </Page>

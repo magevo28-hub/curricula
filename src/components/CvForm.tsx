@@ -14,10 +14,12 @@ import {
   emptyCv,
   emptyEducation,
   emptyExperience,
+  emptyReference,
   type CvInput,
   type CvRecord,
   type EducationItem,
   type ExperienceItem,
+  type ReferenceItem,
 } from "@/lib/types";
 
 type Props = {
@@ -44,6 +46,11 @@ export function CvForm({ initial }: Props) {
             initial.education.length > 0
               ? initial.education
               : [emptyEducation()],
+          includeReferences: initial.includeReferences,
+          references:
+            initial.references.length > 0
+              ? initial.references
+              : [emptyReference()],
           templateId: initial.templateId,
           accentColor: initial.accentColor,
           photoData: initial.photoData,
@@ -86,6 +93,26 @@ export function CvForm({ initial }: Props) {
       education: prev.education.map((item, i) =>
         i === index ? { ...item, ...patch } : item,
       ),
+    }));
+  }
+
+  function updateReference(index: number, patch: Partial<ReferenceItem>) {
+    setForm((prev) => ({
+      ...prev,
+      references: prev.references.map((item, i) =>
+        i === index ? { ...item, ...patch } : item,
+      ),
+    }));
+  }
+
+  function setIncludeReferences(checked: boolean) {
+    setForm((prev) => ({
+      ...prev,
+      includeReferences: checked,
+      references:
+        checked && prev.references.length === 0
+          ? [emptyReference()]
+          : prev.references,
     }));
   }
 
@@ -462,6 +489,121 @@ export function CvForm({ initial }: Props) {
             placeholder="TypeScript, Figma, Postgres"
           />
         </label>
+      </section>
+
+      <section className="form-panel">
+        <h2>Referencias</h2>
+        <p className="section-hint">
+          Opcional. Actívalas solo si quieres mostrarlas en el PDF.
+        </p>
+        <label className="check-field">
+          <input
+            type="checkbox"
+            checked={form.includeReferences}
+            onChange={(e) => setIncludeReferences(e.target.checked)}
+          />
+          <span>Incluir referencias</span>
+        </label>
+
+        {form.includeReferences ? (
+          <>
+            <div className="panel-head refs-head">
+              <p className="section-hint">
+                Nombre, relación o puesto, empresa (opcional), teléfono y correo.
+              </p>
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() =>
+                  updateField("references", [
+                    ...form.references,
+                    emptyReference(),
+                  ])
+                }
+              >
+                Añadir
+              </button>
+            </div>
+            <div className="stack">
+              {form.references.map((item, index) => (
+                <div className="entry-block" key={index}>
+                  <div className="entry-top">
+                    <span className="entry-label">Referencia {index + 1}</span>
+                    {form.references.length > 1 ? (
+                      <button
+                        type="button"
+                        className="btn text"
+                        onClick={() =>
+                          updateField(
+                            "references",
+                            form.references.filter((_, i) => i !== index),
+                          )
+                        }
+                      >
+                        Quitar
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="field-grid">
+                    <label className="field">
+                      <span>Nombre</span>
+                      <input
+                        value={item.name}
+                        onChange={(e) =>
+                          updateReference(index, { name: e.target.value })
+                        }
+                        placeholder="Laura Campos"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Relación / puesto</span>
+                      <input
+                        value={item.relationship}
+                        onChange={(e) =>
+                          updateReference(index, {
+                            relationship: e.target.value,
+                          })
+                        }
+                        placeholder="Jefa directa"
+                      />
+                    </label>
+                    <label className="field full">
+                      <span>Empresa (opcional)</span>
+                      <input
+                        value={item.company}
+                        onChange={(e) =>
+                          updateReference(index, { company: e.target.value })
+                        }
+                        placeholder="Norte Digital"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Teléfono</span>
+                      <input
+                        value={item.phone}
+                        onChange={(e) =>
+                          updateReference(index, { phone: e.target.value })
+                        }
+                        placeholder="+52 …"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Correo</span>
+                      <input
+                        type="email"
+                        value={item.email}
+                        onChange={(e) =>
+                          updateReference(index, { email: e.target.value })
+                        }
+                        placeholder="laura@ejemplo.com"
+                      />
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : null}
       </section>
 
       {error ? <p className="form-error">{error}</p> : null}
