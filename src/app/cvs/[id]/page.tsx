@@ -130,6 +130,32 @@ export default async function CvDetailPage({ params }: Props) {
             </ul>
           )}
         </section>
+
+        {cv.includeReferences ? (
+          <section className="detail-card">
+            <h2>Referencias</h2>
+            {cv.references.filter((r) => r.name).length === 0 ? (
+              <p>Sin referencias todavía.</p>
+            ) : (
+              cv.references
+                .filter((r) => r.name)
+                .map((item, index) => (
+                  <div className="item-block" key={index}>
+                    <h3>{item.name}</h3>
+                    <p className="dates">
+                      {[item.relationship, item.company]
+                        .filter(Boolean)
+                        .join(" · ") || "Sin relación indicada"}
+                    </p>
+                    <p>
+                      {[item.phone, item.email].filter(Boolean).join(" · ") ||
+                        "Sin contacto"}
+                    </p>
+                  </div>
+                ))
+            )}
+          </section>
+        ) : null}
       </div>
     </main>
   );

@@ -14,6 +14,9 @@ import {
   CvName,
   activeEducation,
   activeExperience,
+  activeReferences,
+  referenceContact,
+  referenceMeta,
   dateRange,
   isDenseCv,
   noHyphen,
@@ -52,6 +55,7 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
   const barTrack = lighten(accent, 0.72);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const references = activeReferences(cv);
   const dense = isDenseCv(cv);
   // Tighter rhythm when the CV would otherwise orphan a date line on page 2.
   const sideGap = dense ? 10 : 16;
@@ -336,6 +340,25 @@ export function CutoutDocument({ cv }: { cv: CvRecord }) {
                     </Text>
                     {item.description ? (
                       <Text style={s.bodyText}>{item.description}</Text>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {references.length > 0 ? (
+              <View style={s.section} wrap={false}>
+                <Text style={s.sectionTitle} minPresenceAhead={48}>
+                  Referencias
+                </Text>
+                {references.map((item, index) => (
+                  <View key={index} style={s.item} wrap={false}>
+                    <Text style={s.role}>{item.name}</Text>
+                    {referenceMeta(item) ? (
+                      <Text style={s.meta}>{referenceMeta(item)}</Text>
+                    ) : null}
+                    {referenceContact(item) ? (
+                      <Text style={s.bodyText}>{referenceContact(item)}</Text>
                     ) : null}
                   </View>
                 ))}

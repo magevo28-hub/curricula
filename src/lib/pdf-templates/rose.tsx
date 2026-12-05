@@ -16,6 +16,9 @@ import {
   CvName,
   activeEducation,
   activeExperience,
+  activeReferences,
+  referenceContact,
+  referenceMeta,
   dateRange,
   isDenseCv,
   PDF_PAGE_SIZE,
@@ -41,6 +44,7 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
   const sideText = contrastText(accent);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const references = activeReferences(cv);
   const dense = isDenseCv(cv);
   const bodyLh = dense ? 1.3 : 1.45;
   const ring = dense ? 88 : 104;
@@ -274,6 +278,25 @@ export function RoseDocument({ cv }: { cv: CvRecord }) {
                     </Text>
                     {item.description ? (
                       <Text style={s.bodyText}>{item.description}</Text>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {references.length > 0 ? (
+              <View wrap={false}>
+                <Text style={s.sectionTitle} minPresenceAhead={48}>
+                  Referencias
+                </Text>
+                {references.map((item, index) => (
+                  <View key={index} style={s.item} wrap={false}>
+                    <Text style={s.role}>{item.name}</Text>
+                    {referenceMeta(item) ? (
+                      <Text style={s.meta}>{referenceMeta(item)}</Text>
+                    ) : null}
+                    {referenceContact(item) ? (
+                      <Text style={s.bodyText}>{referenceContact(item)}</Text>
                     ) : null}
                   </View>
                 ))}

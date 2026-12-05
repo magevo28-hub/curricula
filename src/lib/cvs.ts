@@ -70,9 +70,11 @@ export async function updateCv(
       skills = $9,
       experience = $10::jsonb,
       education = $11::jsonb,
-      template_id = $12,
-      accent_color = $13,
-      photo_data = $14,
+      include_references = $12,
+      cv_references = $13::jsonb,
+      template_id = $14,
+      accent_color = $15,
+      photo_data = $16,
       updated_at = now()
     where id = $1 and owner_id = $2
     returning *`,
@@ -88,6 +90,8 @@ export async function updateCv(
       input.skills,
       JSON.stringify(input.experience),
       JSON.stringify(input.education),
+      input.includeReferences,
+      JSON.stringify(input.references),
       input.templateId,
       input.accentColor,
       input.photoData,
@@ -116,10 +120,12 @@ async function insertCv(
   const rows = await sql<CvRow>(
     `insert into cvs (
       id, owner_id, full_name, email, phone, location, headline, summary,
-      skills, experience, education, template_id, accent_color, photo_data
+      skills, experience, education, include_references, cv_references,
+      template_id, accent_color, photo_data
     ) values (
       $1, $2, $3, $4, $5, $6, $7, $8,
-      $9, $10::jsonb, $11::jsonb, $12, $13, $14
+      $9, $10::jsonb, $11::jsonb, $12, $13::jsonb,
+      $14, $15, $16
     )
     returning *`,
     [
@@ -134,6 +140,8 @@ async function insertCv(
       input.skills,
       JSON.stringify(input.experience),
       JSON.stringify(input.education),
+      input.includeReferences,
+      JSON.stringify(input.references),
       input.templateId || DEFAULT_TEMPLATE_ID,
       input.accentColor,
       input.photoData,
@@ -210,6 +218,8 @@ async function seedIfEmpty(ownerId: string): Promise<void> {
           endDate: "2018",
         },
       ],
+      includeReferences: false,
+      references: [],
       templateId: "sidebar",
       accentColor: "#3a6ea5",
       photoData: null,
@@ -242,6 +252,8 @@ async function seedIfEmpty(ownerId: string): Promise<void> {
           endDate: "2020",
         },
       ],
+      includeReferences: false,
+      references: [],
       templateId: "navy",
       accentColor: "#1a3a5c",
       photoData: null,
