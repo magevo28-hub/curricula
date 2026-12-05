@@ -41,6 +41,8 @@ const sample: Omit<CvRecord, "templateId" | "accentColor"> = {
       endDate: "2020",
     },
   ],
+  includeReferences: false,
+  references: [],
   photoData: null,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),

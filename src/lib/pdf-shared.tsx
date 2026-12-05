@@ -1,7 +1,12 @@
 import React from "react";
 import { Text, View, StyleSheet } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
-import type { CvRecord, EducationItem, ExperienceItem } from "@/lib/types";
+import type {
+  CvRecord,
+  EducationItem,
+  ExperienceItem,
+  ReferenceItem,
+} from "@/lib/types";
 
 /**
  * US Letter — 8.5 × 11 in = 215.9 × 279.4 mm = 612 × 792 pt.
@@ -26,6 +31,20 @@ export function activeExperience(cv: CvRecord): ExperienceItem[] {
 
 export function activeEducation(cv: CvRecord): EducationItem[] {
   return cv.education.filter((e) => e.school || e.degree);
+}
+
+/** Only when the flag is on and at least one named reference exists. */
+export function activeReferences(cv: CvRecord): ReferenceItem[] {
+  if (!cv.includeReferences) return [];
+  return (cv.references ?? []).filter((r) => r.name.trim());
+}
+
+export function referenceMeta(item: ReferenceItem): string {
+  return [item.relationship, item.company].filter(Boolean).join(" · ");
+}
+
+export function referenceContact(item: ReferenceItem): string {
+  return [item.phone, item.email].filter(Boolean).join(" · ");
 }
 
 /**

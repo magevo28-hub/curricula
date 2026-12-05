@@ -16,9 +16,12 @@ import {
   CvName,
   activeEducation,
   activeExperience,
+  activeReferences,
   dateRange,
   isDenseCv,
   PDF_PAGE_SIZE,
+  referenceContact,
+  referenceMeta,
 } from "@/lib/pdf-shared";
 
 const SIDE = 190;
@@ -41,6 +44,7 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
   const line = lighten(accent, 0.55);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const references = activeReferences(cv);
   const dense = isDenseCv(cv);
   const bodyLh = dense ? 1.3 : 1.45;
   const photoSize = dense ? 80 : 96;
@@ -265,6 +269,25 @@ export function SidebarDocument({ cv }: { cv: CvRecord }) {
                     </Text>
                     {item.description ? (
                       <Text style={s.bodyText}>{item.description}</Text>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {references.length > 0 ? (
+              <View style={s.section} wrap={false}>
+                <Text style={s.sectionTitle} minPresenceAhead={48}>
+                  Referencias
+                </Text>
+                {references.map((item, index) => (
+                  <View key={index} style={s.item} wrap={false}>
+                    <Text style={s.role}>{item.name}</Text>
+                    {referenceMeta(item) ? (
+                      <Text style={s.meta}>{referenceMeta(item)}</Text>
+                    ) : null}
+                    {referenceContact(item) ? (
+                      <Text style={s.bodyText}>{referenceContact(item)}</Text>
                     ) : null}
                   </View>
                 ))}

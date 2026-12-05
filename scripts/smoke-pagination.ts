@@ -94,6 +94,8 @@ const dense: Omit<CvRecord, "templateId" | "accentColor"> = {
       endDate: "1995",
     },
   ],
+  includeReferences: false,
+  references: [],
   photoData: null,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
@@ -181,7 +183,7 @@ function looksLikeOrphanFragment(text: string): boolean {
 function pageOpensWithSection(text: string): boolean {
   const head = text.slice(0, 80).toUpperCase();
   return (
-    /HABILIDAD|FORMACI|EDUCACI|EXPERIEN|HISTORIAL|ACERCA|SOBRE|CONTACTO|RESUMEN/.test(
+    /HABILIDAD|FORMACI|EDUCACI|EXPERIEN|HISTORIAL|ACERCA|SOBRE|CONTACTO|RESUMEN|REFERENCI/.test(
       head,
     )
   );

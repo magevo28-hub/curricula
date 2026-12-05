@@ -71,6 +71,16 @@ const sample: Omit<CvRecord, "templateId" | "accentColor"> = {
       endDate: "2018",
     },
   ],
+  includeReferences: true,
+  references: [
+    {
+      name: "Laura Campos",
+      relationship: "Jefa directa",
+      company: "Norte Digital",
+      phone: "+52 55 1111 2222",
+      email: "laura.campos@example.com",
+    },
+  ],
   photoData: null,
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),

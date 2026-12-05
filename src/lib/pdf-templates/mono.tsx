@@ -12,6 +12,9 @@ import {
   CvName,
   activeEducation,
   activeExperience,
+  activeReferences,
+  referenceContact,
+  referenceMeta,
   BulletLine,
   dateRange,
   PDF_PAGE_SIZE,
@@ -24,6 +27,7 @@ export function MonoDocument({ cv }: { cv: CvRecord }) {
   );
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const references = activeReferences(cv);
 
   const s = StyleSheet.create({
     page: {
@@ -176,6 +180,25 @@ export function MonoDocument({ cv }: { cv: CvRecord }) {
                     </Text>
                     {item.description ? (
                       <BulletLine color="#374151">{item.description}</BulletLine>
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+
+            {references.length > 0 ? (
+              <View style={s.block} wrap={false}>
+                <Text style={s.sectionTitle} minPresenceAhead={48}>
+                  Referencias
+                </Text>
+                {references.map((item, index) => (
+                  <View key={index} style={s.item} wrap={false}>
+                    <Text style={s.itemTitle}>{item.name}</Text>
+                    {referenceMeta(item) ? (
+                      <Text style={s.itemMeta}>{referenceMeta(item)}</Text>
+                    ) : null}
+                    {referenceContact(item) ? (
+                      <Text style={s.body}>{referenceContact(item)}</Text>
                     ) : null}
                   </View>
                 ))}

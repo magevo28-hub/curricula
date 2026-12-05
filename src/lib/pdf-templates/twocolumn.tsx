@@ -14,6 +14,9 @@ import {
   CvName,
   activeEducation,
   activeExperience,
+  activeReferences,
+  referenceContact,
+  referenceMeta,
   BulletLine,
   dateRange,
   isDenseCv,
@@ -32,6 +35,7 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
   const lines = nameLines(cv.fullName);
   const experience = activeExperience(cv);
   const education = activeEducation(cv);
+  const references = activeReferences(cv);
   const dense = isDenseCv(cv);
   const itemGap = dense ? 6 : 12;
   const mainPad = dense ? 18 : 32;
@@ -236,6 +240,26 @@ export function TwoColumnDocument({ cv }: { cv: CvRecord }) {
                   </Text>
                 ))
               )}
+            </View>
+          ) : null}
+
+          {references.length > 0 ? (
+            <View wrap={false}>
+              <View style={s.divider} />
+              <Text style={s.sectionTitle} minPresenceAhead={48}>
+                Referencias
+              </Text>
+              {references.map((item, index) => (
+                <View key={index} style={s.item} wrap={false}>
+                  <Text style={s.company}>{item.name}</Text>
+                  {referenceMeta(item) ? (
+                    <Text style={s.role}>{referenceMeta(item)}</Text>
+                  ) : null}
+                  {referenceContact(item) ? (
+                    <Text style={s.dates}>{referenceContact(item)}</Text>
+                  ) : null}
+                </View>
+              ))}
             </View>
           ) : null}
         </View>

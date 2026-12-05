@@ -9,7 +9,8 @@
     "lint": "eslint",
     "migrate": "node scripts/migrate.mjs",
     "smoke:pdf": "tsx scripts/smoke-pdf.ts",
-    "smoke:pagination": "tsx scripts/smoke-pagination.ts"
+    "smoke:pagination": "tsx scripts/smoke-pagination.ts",
+    "smoke:references": "tsx scripts/smoke-references.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.1",
